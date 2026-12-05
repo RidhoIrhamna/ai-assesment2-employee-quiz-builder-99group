@@ -1,0 +1,334 @@
+{
+  "runId": "sample_jakarta_market_updates",
+  "mode": "demo",
+  "generatedAt": "2026-12-04T10:15:00.000Z",
+  "request": {
+    "topic": "Property Market updates in Jakarta",
+    "role": "marketing_growth",
+    "region": "ID",
+    "difficulty": "Intermediate",
+    "questionCount": 6
+  },
+  "plan": {
+    "isValidTopic": true,
+    "rejectionReason": null,
+    "suggestedTopics": [],
+    "normalizedTopic": "Greater Jakarta (Jabodetabek) Residential & Commercial Property Market Updates",
+    "detectedRegion": "ID",
+    "learningObjectives": [
+      "Interpret Greater Jakarta residential demand shifts across mid-income landed homes vs. high-rise apartments.",
+      "Assess how TOD (Transit-Oriented Development) corridors like LRT Jabodebek and MRT extensions drive buyer search interest.",
+      "Evaluate the marketing impact of PPN DTP (VAT-borne-by-government) incentives and mortgage rate dynamics on buyer urgency.",
+      "Translate Rumah123 Flash Report supply-demand signals into segmented B2C and developer campaign messaging."
+    ],
+    "searchQueries": [
+      "Rumah123 Flash Report market properti Jakarta Jabodetabek 2025 2026",
+      "insentif PPN DTP properti Indonesia 2025 2026 Jakarta landed house apartment"
+    ],
+    "bloomDistribution": {
+      "Recall": 2,
+      "Application": 3,
+      "Analysis": 1
+    }
+  },
+  "grounding": {
+    "factBrief": "- **Landed House Dominance in Jabodetabek:** Rumah123 Flash Report data consistently shows landed houses (rumah tapak) commanding the majority of residential buyer inquiries in Greater Jakarta, especially in suburban growth corridors (Tangerang, Bekasi, Depok, Bogor) with strong price-per-sqm value.\n- **TOD & Infrastructure Premiums:** Residential projects integrated with MRT, LRT Jabodebek, and KRL commuter lines show resilient search demand among young professionals prioritizing commute predictability.\n- **PPN DTP Fiscal Stimulus:** Indonesia's government-borne VAT (PPN DTP) program for ready-to-occupy homes (subject to price caps and tiered handover deadlines) has been a major conversion catalyst for developers marketing ready-stock units.\n- **Jakarta CBD Office & Apartment Selectivity:** High-rise apartment absorption remains selective and yield-focused, favoring transit-connected or established expat/student submarkets over oversupplied secondary stock.",
+    "sources": [
+      {
+        "id": "S1",
+        "title": "Rumah123 Flash Report — Dinamika Pasar Properti Jabodetabek & Tren Pencarian",
+        "url": "https://www.rumah123.com/informasi-properti/",
+        "domain": "rumah123.com"
+      },
+      {
+        "id": "S2",
+        "title": "Kementerian Keuangan RI — Kebijakan Insentif PPN Ditanggung Pemerintah (PPN DTP) Sektor Perumahan",
+        "url": "https://www.kemenkeu.go.id/",
+        "domain": "kemenkeu.go.id"
+      },
+      {
+        "id": "S3",
+        "title": "Colliers / JLL Indonesia — Jakarta Property Market Overview & TOD Residential Trends",
+        "url": "https://www.jll.co.id/en/trends-and-insights",
+        "domain": "jll.co.id"
+      }
+    ],
+    "searchQueriesExecuted": [
+      "Rumah123 Flash Report market properti Jakarta Jabodetabek 2025 2026",
+      "insentif PPN DTP properti Indonesia 2025 2026 Jakarta landed house apartment"
+    ],
+    "isFallbackUngrounded": false,
+    "fallbackNotice": null
+  },
+  "quiz": {
+    "quizTitle": "Jakarta & Jabodetabek Property Market Briefing (Marketing & Growth)",
+    "summary": "Data-literacy quiz for 99 Group Marketing & Growth teams covering Jabodetabek landed vs. vertical trends, TOD demand, and PPN DTP campaign positioning.",
+    "questions": [
+      {
+        "id": "Q1",
+        "bloomLevel": "Recall",
+        "scenarioContext": null,
+        "questionText": "According to Rumah123 market insights, which residential property segment continues to capture the largest share of end-user buyer search demand across Greater Jakarta (Jabodetabek)?",
+        "options": [
+          { "id": "A", "text": "Landed houses (rumah tapak), particularly in well-connected Greater Jakarta suburban corridors" },
+          { "id": "B", "text": "Ultra-luxury penthouses priced above Rp 25 billion in South Jakarta" },
+          { "id": "C", "text": "Unfinished strata-title office floors converted into co-living units" },
+          { "id": "D", "text": "Pure industrial warehouse plots marketed to first-time homebuyers" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Landed homes consistently dominate Greater Jakarta buyer search share due to end-user preference for livable space, family utility, and perceived long-term land appreciation across Tangerang, Bekasi, Depok, and Bogor [S1].",
+        "workplaceRelevance": "Guides Rumah123 SEO/SEM budget allocation and homepage merchandising slots toward high-intent landed house inventory.",
+        "citedSourceIds": ["S1"]
+      },
+      {
+        "id": "Q2",
+        "bloomLevel": "Recall",
+        "scenarioContext": null,
+        "questionText": "Which key eligibility condition determines whether a primary residential unit can be marketed with Indonesia's PPN DTP (government-borne VAT) incentive?",
+        "options": [
+          { "id": "A", "text": "It must be a ready-to-occupy (ready stock) unit delivered within the statutory handover window and price cap" },
+          { "id": "B", "text": "It applies exclusively to pre-sale off-plan apartments scheduled for completion in 5 years" },
+          { "id": "C", "text": "It covers only secondary peer-to-peer resale transactions between individual owners" },
+          { "id": "D", "text": "It requires the buyer to pay 100% cash with zero KPR financing allowed" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "PPN DTP targets ready-stock primary properties handed over via Berita Acara Serah Terima (BAST) within the government's stipulated period and DPP/price ceiling [S2]. Off-plan units completing years later and secondary resales do not qualify.",
+        "workplaceRelevance": "Prevents misleading developer ad copy in Rumah123 promotional banners and email campaigns.",
+        "citedSourceIds": ["S2"]
+      },
+      {
+        "id": "Q3",
+        "bloomLevel": "Application",
+        "scenarioContext": "A developer partner in Cibubur/Bekasi wants to launch a Rumah123 Spotlight campaign targeting young dual-income Jakarta commuters.",
+        "questionText": "Which positioning angle best aligns with current Jabodetabek buyer behavior?",
+        "options": [
+          { "id": "A", "text": "Lead with verified door-to-station minutes to the nearest LRT Jabodebek / KRL hub plus ready-stock PPN DTP savings" },
+          { "id": "B", "text": "Highlight speculative 40% annual capital gains without mentioning transit access or monthly KPR affordability" },
+          { "id": "C", "text": "Market the units solely as short-stay holiday villas for weekend tourists" },
+          { "id": "D", "text": "Omit price ranges entirely from creative assets to maximize curiosity clicks from unqualified traffic" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Commuter-oriented end-users respond strongly to concrete transit time savings along MRT/LRT/KRL corridors and transparent fiscal incentives like PPN DTP [S1][S2][S3].",
+        "workplaceRelevance": "Increases qualified lead-to-booking ratio for 99 Group developer campaign packages.",
+        "citedSourceIds": ["S1", "S2", "S3"]
+      },
+      {
+        "id": "Q4",
+        "bloomLevel": "Application",
+        "scenarioContext": "You are drafting the monthly Rumah123 Flash Report press release covering Jakarta's high-rise apartment submarket.",
+        "questionText": "How should you frame Jakarta apartment performance accurately without overgeneralizing?",
+        "options": [
+          { "id": "A", "text": "Distinguish selective demand in transit-linked/prime rental pockets from slower absorption in older, oversupplied secondary towers" },
+          { "id": "B", "text": "Claim Jakarta apartment demand has completely vanished across every district and price tier" },
+          { "id": "C", "text": "Average luxury CBD asking prices with subsidized Rusunami prices to report a single headline growth rate" },
+          { "id": "D", "text": "Use asking-price hikes from a single newly launched tower as proof of citywide rental yield doubling" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Jakarta's vertical market is bifurcated: well-managed, transit-integrated developments retain healthy occupancy and rental interest while non-differentiated stock faces stiffer competition [S1][S3].",
+        "workplaceRelevance": "Maintains Rumah123's editorial credibility with journalists, developers, and institutional partners.",
+        "citedSourceIds": ["S1", "S3"]
+      },
+      {
+        "id": "Q5",
+        "bloomLevel": "Application",
+        "scenarioContext": "A growth marketer notices high bounce rates on a Jakarta \"Affordable First Home\" landing page featuring apartments priced at Rp 2.2B in Central Jakarta.",
+        "questionText": "What audience-inventory mismatch explains the bounce rate and how should it be corrected?",
+        "options": [
+          { "id": "A", "text": "Replace the feed with Rp 500M–1.5B landed and TOD-connected options in Tangerang/Bekasi/Depok that match first-time buyer budgets" },
+          { "id": "B", "text": "Increase font sizes on the Rp 2.2B prices so visitors notice them faster" },
+          { "id": "C", "text": "Remove location labels from listings so Central Jakarta and suburban units look identical" },
+          { "id": "D", "text": "Double paid-search bids on the exact same keyword without changing the landing page inventory" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "First-time Jakarta buyers searching \"affordable\" typically target sub-Rp 1.5B monthly-installment brackets in Greater Jakarta corridors [S1]. Aligning page inventory with real search intent fixes conversion leakage.",
+        "workplaceRelevance": "Directly improves marketing ROAS and lead conversion efficiency on Rumah123 acquisition funnels.",
+        "citedSourceIds": ["S1"]
+      },
+      {
+        "id": "Q6",
+        "bloomLevel": "Analysis",
+        "scenarioContext": "Comparing Q1–Q3 campaign data, suburban Jakarta landed-house leads surged right before a scheduled PPN DTP tier step-down, while Jakarta CBD high-rise inquiries stayed flat despite similar digital impressions.",
+        "questionText": "What strategic conclusion should Marketing & Product draw from this divergence?",
+        "options": [
+          { "id": "A", "text": "Time-bound fiscal incentives accelerate ready-stock landed conversions among price-sensitive end-users, whereas CBD high-rise buyers require yield, tenant-demand, and total-cost proof rather than urgency banners alone" },
+          { "id": "B", "text": "Digital advertising no longer works for any Jakarta apartment project under any circumstances" },
+          { "id": "C", "text": "PPN DTP applies only to landed houses and never covers strata apartments" },
+          { "id": "D", "text": "Impressions are a more reliable predictor of property sales than buyer financing structure" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "End-user landed buyers respond immediately to policy deadlines that reduce upfront cash/VAT outlays [S2], whereas CBD vertical demand is more sensitive to rental yield and holding-cost fundamentals [S3].",
+        "workplaceRelevance": "Enables 99 Group Growth teams to tailor creative playbooks separately for township developers vs. urban high-rise clients.",
+        "citedSourceIds": ["S2", "S3"]
+      }
+    ]
+  },
+  "initialCritic": {
+    "overallScore": 91,
+    "audits": [
+      {
+        "questionId": "Q1",
+        "scores": { "factualGrounding": 32, "distractorQuality": 23, "clarityUnambiguity": 19, "roleRelevance": 18 },
+        "totalScore": 92,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Well-grounded in Rumah123 Jabodetabek demand dynamics.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q2",
+        "scores": { "factualGrounding": 33, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 17 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Accurate PPN DTP ready-stock/BAST eligibility rule.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q3",
+        "scores": { "factualGrounding": 31, "distractorQuality": 23, "clarityUnambiguity": 18, "roleRelevance": 19 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Strong TOD & developer campaign scenario.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q4",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 18, "roleRelevance": 19 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Nuanced editorial framing for Flash Report storytelling.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q5",
+        "scores": { "factualGrounding": 31, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 19 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Practical Growth/ROAS landing-page diagnosis.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q6",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 18, "roleRelevance": 19 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Sharp Analysis-level contrast between fiscal urgency and yield fundamentals.",
+        "revisionDirective": null
+      }
+    ],
+    "summaryNotes": "All 6 questions cleared the 80-point quality bar on the first review."
+  },
+  "finalCritic": {
+    "overallScore": 91,
+    "audits": [
+      {
+        "questionId": "Q1",
+        "scores": { "factualGrounding": 32, "distractorQuality": 23, "clarityUnambiguity": 19, "roleRelevance": 18 },
+        "totalScore": 92,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Well-grounded in Rumah123 Jabodetabek demand dynamics.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q2",
+        "scores": { "factualGrounding": 33, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 17 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Accurate PPN DTP ready-stock/BAST eligibility rule.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q3",
+        "scores": { "factualGrounding": 31, "distractorQuality": 23, "clarityUnambiguity": 18, "roleRelevance": 19 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Strong TOD & developer campaign scenario.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q4",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 18, "roleRelevance": 19 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Nuanced editorial framing for Flash Report storytelling.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q5",
+        "scores": { "factualGrounding": 31, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 19 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Practical Growth/ROAS landing-page diagnosis.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q6",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 18, "roleRelevance": 19 },
+        "totalScore": 91,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Sharp Analysis-level contrast between fiscal urgency and yield fundamentals.",
+        "revisionDirective": null
+      }
+    ],
+    "summaryNotes": "All 6 questions cleared the 80-point quality bar on the first review."
+  },
+  "patches": [],
+  "steps": [
+    {
+      "step": "planner",
+      "label": "Guardrail & Query Planner",
+      "model": "gemini-4-hydrogen",
+      "tier": "fast",
+      "fallbackUsed": false,
+      "durationMs": 690,
+      "usage": { "promptTokens": 465, "candidatesTokens": 185, "totalTokens": 650 },
+      "summary": "Validated ID scope with 4 objectives targeting Jabodetabek landed/TOD/PPN DTP trends."
+    },
+    {
+      "step": "grounder",
+      "label": "Live Web Grounding",
+      "model": "gemini-4-hydrogen",
+      "tier": "fast",
+      "fallbackUsed": false,
+      "durationMs": 1750,
+      "usage": { "promptTokens": 380, "candidatesTokens": 420, "totalTokens": 800 },
+      "summary": "Synthesized fact brief backed by 3 verified sources (Rumah123, Kemenkeu, JLL)."
+    },
+    {
+      "step": "generator",
+      "label": "Bloom Quiz Generator",
+      "model": "gemini-4-neon",
+      "tier": "reasoning",
+      "fallbackUsed": false,
+      "durationMs": 3790,
+      "usage": { "promptTokens": 1240, "candidatesTokens": 1590, "totalTokens": 2830 },
+      "summary": "Generated 6 Marketing & Growth MCQs (2 Recall / 3 Application / 1 Analysis)."
+    },
+    {
+      "step": "critic",
+      "label": "LLM-as-a-Judge Critic",
+      "model": "gemini-4-hydrogen",
+      "tier": "critic",
+      "fallbackUsed": false,
+      "durationMs": 1110,
+      "usage": { "promptTokens": 1490, "candidatesTokens": 510, "totalTokens": 2000 },
+      "summary": "All 6 questions passed (>= 80/100). Overall score: 91/100."
+    }
+  ],
+  "totalDurationMs": 7340,
+  "totalUsage": {
+    "promptTokens": 3575,
+    "candidatesTokens": 2705,
+    "totalTokens": 6280
+  }
+}

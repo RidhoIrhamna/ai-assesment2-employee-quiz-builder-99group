@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js & Netlify
+.next/
+out/
+.netlify/
+coverage/
+
+# Local environment secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Assessment reference PDFs or local scratch notes
+*.pdf
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

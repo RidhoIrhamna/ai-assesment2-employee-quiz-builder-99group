@@ -1,0 +1,384 @@
+{
+  "runId": "sample_kpr_refinancing_id",
+  "mode": "demo",
+  "generatedAt": "2026-12-04T10:30:00.000Z",
+  "request": {
+    "topic": "KPR & Refinancing Rules in Indonesia",
+    "role": "agent_sales",
+    "region": "ID",
+    "difficulty": "Intermediate",
+    "questionCount": 6
+  },
+  "plan": {
+    "isValidTopic": true,
+    "rejectionReason": null,
+    "suggestedTopics": [],
+    "normalizedTopic": "Indonesia KPR Origination, LTV/FTV Rules, & Mortgage Takeover (Refinancing)",
+    "detectedRegion": "ID",
+    "learningObjectives": [
+      "Understand Bank Indonesia LTV/FTV policy boundaries and SLIK OJK creditworthiness checks for KPR applicants.",
+      "Compare fixed-teaser vs. floating KPR interest structures and calculate net takeover refinancing breakeven.",
+      "Identify mandatory KPR takeover fees (early repayment penalty, appraisal, notary/APHT, bank provision, insurance).",
+      "Advise Rumah123 buyers on collateral title requirements (SHM/SHGB, IMB/PBG) before initiating refinancing."
+    ],
+    "searchQueries": [
+      "aturan KPR takeover refinancing bank Indonesia penalti biaya notaris 2025 2026",
+      "kebijakan LTV FTV KPR Bank Indonesia SLIK OJK suku bunga floating 2025 2026"
+    ],
+    "bloomDistribution": {
+      "Recall": 2,
+      "Application": 3,
+      "Analysis": 1
+    }
+  },
+  "grounding": {
+    "factBrief": "- **KPR Takeover (Refinancing) Mechanics:** Borrowers move an active mortgage from Bank A (often after a fixed promo expires into 11%–13.5% floating rates) to Bank B offering lower fixed teaser rates (e.g., 5%–7% for 3–5 years).\n- **Takeover Cost Stack:** Switching involves Bank A early-repayment penalty (commonly ~1%–3% of remaining principal), new bank appraisal, provision/admin fees, notary & APHT (Akta Pemberian Hak Tanggungan) deed updates, and life/fire insurance recalculation.\n- **OJK SLIK & Debt-Service Ratio (DBR):** Banks evaluate credit history via SLIK OJK (Kolektibilitas 1/Lancar strongly preferred) and typically cap total monthly debt installments around 30%–40% of net/gross income depending on tier.\n- **Collateral & Legal Prerequisites:** Refinanced properties require clear certificates (SHM or valid SHGB extending beyond tenor) and valid IMB/PBG building permits; Bank Indonesia's macroprudential LTV/FTV policy sets maximum financing ratios subject to bank risk appetite.",
+    "sources": [
+      {
+        "id": "S1",
+        "title": "Otoritas Jasa Keuangan (OJK) — Edukasi Kredit Pemilikan Rumah & SLIK",
+        "url": "https://sikapiuangmu.ojk.go.id/",
+        "domain": "ojk.go.id"
+      },
+      {
+        "id": "S2",
+        "title": "Bank Indonesia — Kebijakan Makroprudensial Rasio LTV/FTV Kredit Properti",
+        "url": "https://www.bi.go.id/",
+        "domain": "bi.go.id"
+      },
+      {
+        "id": "S3",
+        "title": "Rumah123 Panduan KPR — Biaya, Syarat, dan Simulasi KPR Takeover",
+        "url": "https://www.rumah123.com/panduan-properti/kpr/",
+        "domain": "rumah123.com"
+      }
+    ],
+    "searchQueriesExecuted": [
+      "aturan KPR takeover refinancing bank Indonesia penalti biaya notaris 2025 2026",
+      "kebijakan LTV FTV KPR Bank Indonesia SLIK OJK suku bunga floating 2025 2026"
+    ],
+    "isFallbackUngrounded": false,
+    "fallbackNotice": null
+  },
+  "quiz": {
+    "quizTitle": "Indonesia KPR & Takeover Refinancing Mastery (Rumah123 Advisory)",
+    "summary": "Covers BI LTV/FTV rules, SLIK OJK readiness, KPR fixed-to-floating shock, and takeover breakeven calculation—including a real Critic-repaired question trace (Q3).",
+    "questions": [
+      {
+        "id": "Q1",
+        "bloomLevel": "Recall",
+        "scenarioContext": null,
+        "questionText": "Which credit registry do Indonesian banks query during KPR origination or takeover underwriting to check a borrower's repayment track record (Kolektibilitas 1–5)?",
+        "options": [
+          { "id": "A", "text": "SLIK OJK (Sistem Layanan Informasi Keuangan)" },
+          { "id": "B", "text": "BPN Sertipikat Elektronik Portal" },
+          { "id": "C", "text": "Ditjen Pajak e-Faktur PPN Registry" },
+          { "id": "D", "text": "AREBI Broker Licensing Ledger" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Indonesian mortgage lenders assess historical repayment conduct and active debt obligations via SLIK OJK (formerly BI Checking), where Kolektibilitas 1 (Lancar) is standard for smooth approval [S1].",
+        "workplaceRelevance": "Allows Rumah123 agents to flag potential credit-history blockers before submitting buyer applications to partner banks.",
+        "citedSourceIds": ["S1"]
+      },
+      {
+        "id": "Q2",
+        "bloomLevel": "Recall",
+        "scenarioContext": null,
+        "questionText": "Which legal building & ownership documents are strictly required by Bank B before approving a KPR takeover on a secondary residential house?",
+        "options": [
+          { "id": "A", "text": "Valid SHM or unexpired SHGB certificate paired with IMB / PBG and current PBB tax receipts" },
+          { "id": "B", "text": "Only a hand-signed sale receipt (kwitansi) between the buyer and previous owner" },
+          { "id": "C", "text": "A developer marketing brochure plus the buyer's utility bill from the last 3 months" },
+          { "id": "D", "text": "A notarized lease agreement (sewa-menyewa) without any land certificate" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Mortgage collateral perfection (Hak Tanggungan) requires valid land title (SHM/SHGB with tenure exceeding the loan term) plus building permit compliance (IMB/PBG) and PBB tax clearance [S3].",
+        "workplaceRelevance": "Prevents late-stage underwriting rejections when assisting Rumah123 clients with secondary-home financing.",
+        "citedSourceIds": ["S3"]
+      },
+      {
+        "id": "Q3",
+        "bloomLevel": "Application",
+        "scenarioContext": "A Bekasi homeowner has Rp 800M remaining on a KPR from Bank A at 12.0% floating interest (8 years left) and receives a Bank B takeover offer at 6.25% fixed for 3 years. Bank A charges a 2% early-repayment penalty, and Bank B's appraisal, notary/APHT, and provision fees total Rp 20M.",
+        "questionText": "As a Rumah123 KPR specialist, what is the FIRST financial reality check you should walk the homeowner through?",
+        "options": [
+          { "id": "A", "text": "Compare cumulative 3-year interest savings against the ~Rp 36M total switching cost (Rp 16M penalty + Rp 20M fees) to verify net breakeven months" },
+          { "id": "B", "text": "Advise immediate signing because KPR takeover never incurs bank penalties or notary APHT deed fees" },
+          { "id": "C", "text": "Tell the homeowner to skip Bank B's appraisal because Bank Indonesia bans collateral re-valuation during takeover" },
+          { "id": "D", "text": "Promise that Bank B's 6.25% rate is permanently locked until year 8 under OJK regulation" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Switching requires offsetting Bank A's 2% penalty (Rp 16M on Rp 800M) plus Rp 20M in appraisal, notary/APHT, and provision costs against monthly installment savings during the 3-year fixed window [S1][S3]. Teaser rates typically revert to floating after the fixed period unless re-negotiated.",
+        "workplaceRelevance": "Equips Rumah123 KPR advisors to present transparent breakeven math that builds borrower trust.",
+        "citedSourceIds": ["S1", "S3"]
+      },
+      {
+        "id": "Q4",
+        "bloomLevel": "Application",
+        "scenarioContext": "A borrower currently holds two active credit card installments and an auto loan consuming 28% of their monthly take-home pay, and wants a KPR takeover plus top-up cash.",
+        "questionText": "How will Bank B's underwriting team treat the existing installments and top-up request?",
+        "options": [
+          { "id": "A", "text": "Bank B sums existing SLIK debt obligations with the proposed KPR installment against its Debt Burden Ratio (DBR) cap, and applies LTV rules on the appraised value" },
+          { "id": "B", "text": "Existing auto loans and credit cards are ignored during refinancing because only the house price matters" },
+          { "id": "C", "text": "Top-up refinancing automatically doubles the borrower's allowable DBR ceiling to 80% of income" },
+          { "id": "D", "text": "Banks approve KPR top-ups solely based on the original purchase price from 5 years ago without appraisal" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Lenders evaluate total recurring debt via SLIK OJK against DBR limits (commonly ~30%–40%) and size any KPR + top-up strictly against fresh collateral appraisal and LTV ceilings [S1][S2].",
+        "workplaceRelevance": "Helps sales consultants advise clients to pay down high-rate consumer debt before applying for KPR takeover.",
+        "citedSourceIds": ["S1", "S2"]
+      },
+      {
+        "id": "Q5",
+        "bloomLevel": "Application",
+        "scenarioContext": "A Rumah123 client's fixed 5-year KPR promo is ending in 4 months and they want to avoid a sudden floating-rate jump.",
+        "questionText": "Which proactive sequence gives the borrower the strongest negotiating leverage?",
+        "options": [
+          { "id": "A", "text": "Request a retention/rate-review quote from the existing bank while collecting 2–3 competing takeover term sheets 60–90 days prior" },
+          { "id": "B", "text": "Stop paying the existing KPR for two months so the bank offers an emergency discount" },
+          { "id": "C", "text": "Wait until 12 months after the floating rate kicks in before checking competitor offers" },
+          { "id": "D", "text": "Cancel property fire insurance to reduce the monthly bank deduction" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Starting 2–3 months ahead preserves a clean Kolektibilitas 1 SLIK record, creates time for appraisal/notary processing, and lets the borrower compare internal retention offers against external takeover net savings [S1][S3]. Missing payments ruins SLIK eligibility.",
+        "workplaceRelevance": "Drives higher-intent Rumah123 KPR consultation bookings before borrowers experience payment shock.",
+        "citedSourceIds": ["S1", "S3"]
+      },
+      {
+        "id": "Q6",
+        "bloomLevel": "Analysis",
+        "scenarioContext": "A borrower has only 2 years left on their KPR (Rp 180M principal) at 11.5% floating, and receives a 5.9% fixed takeover promo from another bank.",
+        "questionText": "Why would a seasoned KPR advisor likely recommend staying with the current bank (or negotiating an internal rate adjustment) instead of executing an external takeover?",
+        "options": [
+          { "id": "A", "text": "With a small Rp 180M balance and 24 months left, upfront fixed fees (appraisal, notary/APHT, provision, penalty) will likely exceed total remaining interest savings" },
+          { "id": "B", "text": "OJK prohibits KPR refinancing once remaining principal falls below Rp 500 million" },
+          { "id": "C", "text": "External takeover automatically resets the property's SHM ownership status back to HGB" },
+          { "id": "D", "text": "Bank B's 5.9% rate applies only to new developer properties and cannot be used for secondary homes" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "When remaining tenor and principal are small, absolute interest savings over 24 months are modest, whereas notary/APHT, appraisal, and admin fees are largely fixed—making external takeover net-negative [S3].",
+        "workplaceRelevance": "Demonstrates high-integrity financial advisory at 99 Group—recommending what truly saves the customer money.",
+        "citedSourceIds": ["S3"]
+      }
+    ]
+  },
+  "initialCritic": {
+    "overallScore": 87,
+    "audits": [
+      {
+        "questionId": "Q1",
+        "scores": { "factualGrounding": 33, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 18 },
+        "totalScore": 92,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Accurate SLIK OJK identification with realistic Indonesian real-estate distractors.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q2",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 18, "roleRelevance": 18 },
+        "totalScore": 90,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Clear collateral perfection requirements (SHM/SHGB, IMB/PBG).",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q3",
+        "scores": { "factualGrounding": 23, "distractorQuality": 17, "clarityUnambiguity": 15, "roleRelevance": 16 },
+        "totalScore": 71,
+        "hasFactualConflict": false,
+        "passed": false,
+        "critique": "Option A vaguely mentions 'fees' without concrete numbers matching the scenario, and Option D is an implausibly short throwaway distractor.",
+        "revisionDirective": "Quantify the exact Rp 36M switching cost breakdown in Option A so the breakeven calculation matches the scenario, and strengthen Option D into a realistic misconception about rate lock rules."
+      },
+      {
+        "questionId": "Q4",
+        "scores": { "factualGrounding": 31, "distractorQuality": 22, "clarityUnambiguity": 18, "roleRelevance": 18 },
+        "totalScore": 89,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Solid underwriting DBR + LTV top-up explanation.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q5",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 19 },
+        "totalScore": 92,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Practical 60–90 day proactive refinancing strategy.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q6",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 19 },
+        "totalScore": 92,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Strong Analysis-level breakeven reasoning on short remaining tenor.",
+        "revisionDirective": null
+      }
+    ],
+    "summaryNotes": "Q3 scored 71/100 due to vague option math and a weak distractor; triggered 1x targeted patch for Q3 only."
+  },
+  "finalCritic": {
+    "overallScore": 92,
+    "audits": [
+      {
+        "questionId": "Q1",
+        "scores": { "factualGrounding": 33, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 18 },
+        "totalScore": 92,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Accurate SLIK OJK identification with realistic Indonesian real-estate distractors.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q2",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 18, "roleRelevance": 18 },
+        "totalScore": 90,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Clear collateral perfection requirements (SHM/SHGB, IMB/PBG).",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q3",
+        "scores": { "factualGrounding": 33, "distractorQuality": 23, "clarityUnambiguity": 19, "roleRelevance": 19 },
+        "totalScore": 94,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Targeted repair added exact Rp 36M cost breakdown and balanced Option D into a plausible regulatory misconception.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q4",
+        "scores": { "factualGrounding": 31, "distractorQuality": 22, "clarityUnambiguity": 18, "roleRelevance": 18 },
+        "totalScore": 89,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Solid underwriting DBR + LTV top-up explanation.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q5",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 19 },
+        "totalScore": 92,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Practical 60–90 day proactive refinancing strategy.",
+        "revisionDirective": null
+      },
+      {
+        "questionId": "Q6",
+        "scores": { "factualGrounding": 32, "distractorQuality": 22, "clarityUnambiguity": 19, "roleRelevance": 19 },
+        "totalScore": 92,
+        "hasFactualConflict": false,
+        "passed": true,
+        "critique": "Strong Analysis-level breakeven reasoning on short remaining tenor.",
+        "revisionDirective": null
+      }
+    ],
+    "summaryNotes": "Targeted repair upgraded Q3 from 71 to 94/100; overall quiz quality raised from 87 to 92/100."
+  },
+  "patches": [
+    {
+      "questionId": "Q3",
+      "scoreBefore": 71,
+      "scoreAfter": 94,
+      "passedAfter": true,
+      "directive": "Quantify the exact Rp 36M switching cost breakdown in Option A so the breakeven calculation matches the scenario, and strengthen Option D into a realistic misconception about rate lock rules.",
+      "beforeQuestion": {
+        "id": "Q3",
+        "bloomLevel": "Application",
+        "scenarioContext": "A Bekasi homeowner has Rp 800M remaining on a KPR from Bank A at 12.0% floating interest (8 years left) and receives a Bank B takeover offer at 6.25% fixed for 3 years. Bank A charges a 2% early-repayment penalty, and Bank B's appraisal, notary/APHT, and provision fees total Rp 20M.",
+        "questionText": "As a Rumah123 KPR specialist, what is the FIRST financial reality check you should walk the homeowner through?",
+        "options": [
+          { "id": "A", "text": "Check whether the interest savings beat all the switching fees over the fixed promo years" },
+          { "id": "B", "text": "Advise immediate signing because KPR takeover never incurs bank penalties or notary APHT deed fees" },
+          { "id": "C", "text": "Tell the homeowner to skip Bank B's appraisal because Bank Indonesia bans collateral re-valuation during takeover" },
+          { "id": "D", "text": "Always pick the lowest headline interest rate" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Takeover requires checking fees vs savings [S3].",
+        "workplaceRelevance": "Helps Rumah123 KPR advisors give accurate recommendations.",
+        "citedSourceIds": ["S3"]
+      },
+      "afterQuestion": {
+        "id": "Q3",
+        "bloomLevel": "Application",
+        "scenarioContext": "A Bekasi homeowner has Rp 800M remaining on a KPR from Bank A at 12.0% floating interest (8 years left) and receives a Bank B takeover offer at 6.25% fixed for 3 years. Bank A charges a 2% early-repayment penalty, and Bank B's appraisal, notary/APHT, and provision fees total Rp 20M.",
+        "questionText": "As a Rumah123 KPR specialist, what is the FIRST financial reality check you should walk the homeowner through?",
+        "options": [
+          { "id": "A", "text": "Compare cumulative 3-year interest savings against the ~Rp 36M total switching cost (Rp 16M penalty + Rp 20M fees) to verify net breakeven months" },
+          { "id": "B", "text": "Advise immediate signing because KPR takeover never incurs bank penalties or notary APHT deed fees" },
+          { "id": "C", "text": "Tell the homeowner to skip Bank B's appraisal because Bank Indonesia bans collateral re-valuation during takeover" },
+          { "id": "D", "text": "Promise that Bank B's 6.25% rate is permanently locked until year 8 under OJK regulation" }
+        ],
+        "correctOptionId": "A",
+        "explanation": "Switching requires offsetting Bank A's 2% penalty (Rp 16M on Rp 800M) plus Rp 20M in appraisal, notary/APHT, and provision costs against monthly installment savings during the 3-year fixed window [S1][S3]. Teaser rates typically revert to floating after the fixed period unless re-negotiated.",
+        "workplaceRelevance": "Equips Rumah123 KPR advisors to present transparent breakeven math that builds borrower trust.",
+        "citedSourceIds": ["S1", "S3"]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "step": "planner",
+      "label": "Guardrail & Query Planner",
+      "model": "gemini-4-hydrogen",
+      "tier": "fast",
+      "fallbackUsed": false,
+      "durationMs": 680,
+      "usage": { "promptTokens": 470, "candidatesTokens": 195, "totalTokens": 665 },
+      "summary": "Validated ID scope with 4 KPR & refinancing objectives and 2 search queries."
+    },
+    {
+      "step": "grounder",
+      "label": "Live Web Grounding",
+      "model": "gemini-4-hydrogen",
+      "tier": "fast",
+      "fallbackUsed": false,
+      "durationMs": 1690,
+      "usage": { "promptTokens": 385, "candidatesTokens": 430, "totalTokens": 815 },
+      "summary": "Synthesized fact brief backed by 3 verified sources (OJK, Bank Indonesia, Rumah123)."
+    },
+    {
+      "step": "generator",
+      "label": "Bloom Quiz Generator",
+      "model": "gemini-4-neon",
+      "tier": "reasoning",
+      "fallbackUsed": false,
+      "durationMs": 3820,
+      "usage": { "promptTokens": 1260, "candidatesTokens": 1560, "totalTokens": 2820 },
+      "summary": "Generated 6 KPR advisory MCQs (2 Recall / 3 Application / 1 Analysis)."
+    },
+    {
+      "step": "critic",
+      "label": "LLM-as-a-Judge Critic",
+      "model": "gemini-4-hydrogen",
+      "tier": "critic",
+      "fallbackUsed": false,
+      "durationMs": 1140,
+      "usage": { "promptTokens": 1510, "candidatesTokens": 560, "totalTokens": 2070 },
+      "summary": "Initial score 87/100. Flagged Q3 (71/100) for targeted repair."
+    },
+    {
+      "step": "patcher",
+      "label": "Targeted Patch & Re-Audit (1x Cap)",
+      "model": "gemini-4-neon",
+      "tier": "reasoning",
+      "fallbackUsed": false,
+      "durationMs": 1950,
+      "usage": { "promptTokens": 890, "candidatesTokens": 420, "totalTokens": 1310 },
+      "summary": "Patched Q3 only (71 -> 94/100); overall score improved from 87 to 92/100."
+    }
+  ],
+  "totalDurationMs": 9280,
+  "totalUsage": {
+    "promptTokens": 4515,
+    "candidatesTokens": 3165,
+    "totalTokens": 7680
+  }
+}

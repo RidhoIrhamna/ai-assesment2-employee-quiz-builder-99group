@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces */
+  --bg-paper: #f6f3ec;
+  --bg-surface: #fffdf9;
+  --bg-inset: #efece3;
+
+  /* Hairlines & Borders */
+  --border-hairline: #e4ddd0;
+  --border-strong: #cfc5b4;
+
+  /* Ink Hierarchy */
+  --ink-primary: #1c2420;
+  --ink-secondary: #515b55;
+  --ink-muted: #7a847e;
+
+  /* Botanical Forest & Terracotta Accents */
+  --accent-forest: #1e5b45;
+  --accent-forest-hover: #164635;
+  --accent-sage: #e6f0eb;
+  --accent-clay: #b4532a;
+  --accent-clay-soft: #faf0e9;
+
+  /* Status */
+  --status-rose: #b42318;
+  --status-rose-soft: #fef3f2;
+
+  /* Typography */
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
