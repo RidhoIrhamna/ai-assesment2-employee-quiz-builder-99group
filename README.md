@@ -67,46 +67,6 @@ Both providers implement a shared `LlmClient` contract ([`src/lib/llm-factory.ts
 
 ---
 
-## Local Setup
-
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure environment
-cp .env.example .env.local
-# Add OPENROUTER_API_KEY (recommended) or GEMINI_API_KEY in .env.local
-# Note: Curated Samples (Demo Mode) works even with no API keys.
-
-# 3. Verify types, tests (21 tests across 5 files), and run dev server
-npm run typecheck
-npm test
-npm run dev
-```
-
-*(Windows note: if `npm run` fails with `spawn C:\WINDOWS\system32\cmd.exe ENOENT`, run `npm config set script-shell "C:\Windows\SysWOW64\cmd.exe"` once or run `node .\node_modules\next\dist\bin\next dev` directly.)*
-
----
-
-## Deploying to Netlify
-
-[`netlify.toml`](netlify.toml) is pre-configured for Next.js App Router (`@netlify/plugin-nextjs`) and static-imported `samples/*.json`:
-
-1. Push this repo to a **Public GitHub repository** (`ai-assesment2-employee-quiz-builder-99group`) and verify it opens in an Incognito window while signed out.
-2. In Netlify, click **Add new site -> Import an existing project** and select the GitHub repo.
-3. Under **Site configuration -> Environment variables**, add the fast, $0 OpenRouter preset:
-   ```env
-   LLM_PROVIDER=openrouter
-   OPENROUTER_API_KEY=<your_openrouter_key>
-   OPENROUTER_FAST_MODEL=baidu/ernie-5.5-flash-preview:free
-   OPENROUTER_REASONING_MODEL=baidu/ernie-5.5-flash-preview:free
-   OPENROUTER_CRITIC_MODEL=nvidia/nemotron-3.5-super-vl:free
-   OPENROUTER_FALLBACK_MODEL=openrouter/free
-   ```
-4. Deploy and copy your `.netlify.app` URL into [`README.md`](README.md) and [`SUBMISSION_PACK.md`](SUBMISSION_PACK.md).
-
----
-
 ## Repository Structure
 
 ```text
