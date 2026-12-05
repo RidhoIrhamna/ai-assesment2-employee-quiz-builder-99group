@@ -4,6 +4,7 @@ import type { TargetRegion } from "@/lib/domain";
 import { fetchLiveWebSources } from "@/lib/web-search";
 import type {
   GroundedSource,
+  GroundingMode,
   PipelineErrorCode,
   TokenUsage,
 } from "@/schemas/quiz";
@@ -72,6 +73,7 @@ export interface GroundedResearchParams {
 export interface GroundedResearchResult {
   factBrief: string;
   sources: GroundedSource[];
+  groundingMode?: GroundingMode;
   model: string;
   fallbackUsed: boolean;
   usage: TokenUsage;
@@ -403,6 +405,7 @@ export class GeminiLlmClient implements LlmClient {
       return {
         factBrief,
         sources,
+        groundingMode: sources.length > 0 ? "rss_snippets" : "ungrounded",
         model: primaryModel,
         fallbackUsed: false,
         usage,
@@ -437,9 +440,17 @@ export class GeminiLlmClient implements LlmClient {
           },
         });
 
+        const mappedMode: GroundingMode =
+          web.sources.length === 0
+            ? "ungrounded"
+            : web.provider === "tavily"
+              ? "tavily"
+              : "rss_snippets";
+
         return {
           factBrief: (fallbackResp.text ?? "").trim(),
           sources: web.sources,
+          groundingMode: mappedMode,
           model: primaryModel,
           fallbackUsed: web.sources.length === 0,
           usage: extractUsageMetadata(fallbackResp.usageMetadata),

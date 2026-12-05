@@ -177,6 +177,7 @@ export function QuizConfigForm({
             <input
               id="quiz-topic"
               type="text"
+              maxLength={200}
               disabled={isGenerating}
               value={topic}
               onChange={(e) => onTopicChange(e.target.value)}
@@ -332,7 +333,7 @@ export function QuizConfigForm({
           <button
             type="button"
             onClick={onGenerate}
-            disabled={mode === "live" && topic.trim().length < 3}
+            disabled={mode === "live" && topic.trim().length < 5}
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-forest)] px-4 py-3 text-sm font-semibold text-[#FFFDF9] transition hover:bg-[var(--accent-forest-hover)] disabled:cursor-not-allowed disabled:bg-[var(--border-strong)]"
           >
             {mode === "demo" ? (

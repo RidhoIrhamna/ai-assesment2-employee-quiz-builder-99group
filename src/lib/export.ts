@@ -152,6 +152,18 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+export function sanitizeHttpUrl(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.toString();
+    }
+  } catch {
+    // Reject invalid URLs
+  }
+  return null;
+}
+
 export function exportQuizToPrintableHtml(result: PipelineResult): string {
   const roleMeta = getRoleMeta(result.request.role);
   const regionMeta = getRegionMeta(result.plan.detectedRegion);
@@ -194,9 +206,11 @@ export function exportQuizToPrintableHtml(result: PipelineResult): string {
           ? q.citedSourceIds
               .map((id) => {
                 const src = sourceMap.get(id);
-                return src
-                  ? `<a href="${escapeHtml(src.url)}">[${escapeHtml(id)}] ${escapeHtml(src.domain)}</a>`
-                  : escapeHtml(id);
+                if (!src) return escapeHtml(id);
+                const safeUrl = sanitizeHttpUrl(src.url);
+                return safeUrl
+                  ? `<a href="${escapeHtml(safeUrl)}">[${escapeHtml(id)}] ${escapeHtml(src.domain)}</a>`
+                  : `[${escapeHtml(id)}] ${escapeHtml(src.domain)}`;
               })
               .join(", ")
           : "Domain Fundamentals";
@@ -218,10 +232,12 @@ export function exportQuizToPrintableHtml(result: PipelineResult): string {
           <h2>Grounded Sources</h2>
           <ul>
             ${result.grounding.sources
-              .map(
-                (s) =>
-                  `<li><strong>[${escapeHtml(s.id)}]</strong> <a href="${escapeHtml(s.url)}">${escapeHtml(s.title)}</a> (${escapeHtml(s.domain)})</li>`
-              )
+              .map((s) => {
+                const safeUrl = sanitizeHttpUrl(s.url);
+                return safeUrl
+                  ? `<li><strong>[${escapeHtml(s.id)}]</strong> <a href="${escapeHtml(safeUrl)}">${escapeHtml(s.title)}</a> (${escapeHtml(s.domain)})</li>`
+                  : `<li><strong>[${escapeHtml(s.id)}]</strong> ${escapeHtml(s.title)} (${escapeHtml(s.domain)})</li>`;
+              })
               .join("")}
           </ul>
         </section>`

@@ -10,7 +10,7 @@ import {
   type StructuredJsonResult,
 } from "@/lib/gemini";
 import { fetchLiveWebSources } from "@/lib/web-search";
-import type { TokenUsage } from "@/schemas/quiz";
+import type { GroundingMode, TokenUsage } from "@/schemas/quiz";
 
 export interface OpenRouterModelConfig {
   fast: string;
@@ -296,6 +296,13 @@ export class OpenRouterLlmClient implements LlmClient {
         ].join("\n")
       : `${params.userPrompt}\n\nNote: Live search returned 0 results; synthesize accurate, conservative Indonesia/Singapore property fundamentals and explicitly avoid inventing URLs or unverified statistics.`;
 
+    const mappedMode: GroundingMode =
+      !hasWebSources
+        ? "ungrounded"
+        : web.provider === "tavily"
+          ? "tavily"
+          : "rss_snippets";
+
     const invokeBrief = async (modelName: string) =>
       this.callChatCompletion({
         model: modelName,
@@ -311,6 +318,7 @@ export class OpenRouterLlmClient implements LlmClient {
       return {
         factBrief: res.text.trim(),
         sources: web.sources,
+        groundingMode: mappedMode,
         model: res.model,
         fallbackUsed: !hasWebSources,
         usage: res.usage,
@@ -333,6 +341,7 @@ export class OpenRouterLlmClient implements LlmClient {
         return {
           factBrief: fallbackRes.text.trim(),
           sources: web.sources,
+          groundingMode: mappedMode,
           model: fallbackRes.model,
           fallbackUsed: !hasWebSources,
           usage: fallbackRes.usage,

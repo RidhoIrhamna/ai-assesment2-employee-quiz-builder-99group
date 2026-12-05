@@ -6,6 +6,7 @@ import {
   PipelineResultSchema,
   PlannerOutputSchema,
   QuizDraftSchema,
+  QuizRequestSchema,
 } from "@/schemas/quiz";
 
 describe("Schemas, Bloom Distribution & JSON Repair", () => {
@@ -86,5 +87,19 @@ describe("Schemas, Bloom Distribution & JSON Repair", () => {
         })
     );
     expect(repaired.normalizedTopic).toBe("Jakarta Property Updates");
+  });
+
+  it("deterministically rejects invalid topic inputs (< 5 chars, > 200 chars, control chars, or symbol-only)", () => {
+    expect(QuizRequestSchema.safeParse({ topic: "KPR" }).success).toBe(false);
+    expect(
+      QuizRequestSchema.safeParse({ topic: "a".repeat(201) }).success
+    ).toBe(false);
+    expect(QuizRequestSchema.safeParse({ topic: "!!!!!" }).success).toBe(false);
+    expect(
+      QuizRequestSchema.safeParse({ topic: "KPR\u0007Indonesia" }).success
+    ).toBe(false);
+    expect(
+      QuizRequestSchema.safeParse({ topic: "Jakarta KPR rules" }).success
+    ).toBe(true);
   });
 });

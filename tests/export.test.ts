@@ -5,6 +5,7 @@ import {
   exportQuizToJson,
   exportQuizToMarkdown,
   exportQuizToPrintableHtml,
+  sanitizeHttpUrl,
 } from "@/lib/export";
 import { getSampleById } from "@/lib/samples";
 
@@ -41,5 +42,22 @@ describe("Quiz Export Utilities", () => {
     expect(html).toContain("Indonesia KPR &amp; Takeover Refinancing Mastery");
     expect(html).toContain("Answer Key &amp; Source-Cited Explanations");
     expect(html).toContain("https://sikapiuangmu.ojk.go.id/");
+  });
+
+  it("escapes XSS payloads and strips unsafe javascript:/data: URLs in HTML export", () => {
+    expect(sanitizeHttpUrl("javascript:alert(1)")).toBeNull();
+    expect(sanitizeHttpUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
+    expect(sanitizeHttpUrl("https://www.rumah123.com/kpr")).toBe(
+      "https://www.rumah123.com/kpr"
+    );
+
+    const malicious = structuredClone(sample);
+    malicious.quiz.quizTitle = '<script>alert("xss")</script> & KPR';
+    malicious.grounding.sources[0].url = "javascript:alert('xss')";
+
+    const html = exportQuizToPrintableHtml(malicious);
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain('href="javascript:');
+    expect(html).toContain("&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; KPR");
   });
 });

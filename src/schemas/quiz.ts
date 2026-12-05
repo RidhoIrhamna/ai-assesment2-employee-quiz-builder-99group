@@ -22,8 +22,16 @@ export const QuizRequestSchema = z.object({
   topic: z
     .string()
     .trim()
-    .min(3, "Please enter a topic (at least 3 characters).")
-    .max(220, "Topic must be 220 characters or fewer."),
+    .min(5, "Please enter a topic (at least 5 characters).")
+    .max(200, "Topic must be 200 characters or fewer.")
+    .refine(
+      (val) => !/[\u0000-\u001F\u007F]/.test(val),
+      "Topic cannot contain control characters."
+    )
+    .refine(
+      (val) => /[a-zA-Z0-9\u00C0-\u024F]{3,}/.test(val.replace(/\s+/g, "")),
+      "Topic must contain meaningful words (at least 3 alphanumeric characters)."
+    ),
   role: EmployeeRoleSchema.default("agent_sales"),
   region: TargetRegionSchema.default("ID"),
   difficulty: DifficultyLevelSchema.default("Intermediate"),
@@ -60,11 +68,15 @@ export const GroundedSourceSchema = z.object({
 
 export type GroundedSource = z.infer<typeof GroundedSourceSchema>;
 
+export const GroundingModeSchema = z.enum(["tavily", "rss_snippets", "ungrounded"]);
+export type GroundingMode = z.infer<typeof GroundingModeSchema>;
+
 export const GroundingBundleSchema = z.object({
   factBrief: z.string(),
   sources: z.array(GroundedSourceSchema),
   searchQueriesExecuted: z.array(z.string()),
   isFallbackUngrounded: z.boolean(),
+  groundingMode: GroundingModeSchema.default("ungrounded"),
   fallbackNotice: z.string().nullable().default(null),
 });
 
@@ -135,8 +147,12 @@ export type QuestionAudit = z.infer<typeof QuestionAuditSchema>;
 
 export const CriticReportSchema = z.object({
   overallScore: z.number().min(0).max(100),
-  audits: z.array(QuestionAuditSchema).min(1),
+  audits: z.array(QuestionAuditSchema),
   summaryNotes: z.string(),
+});
+
+export const CriticLlmReportSchema = CriticReportSchema.extend({
+  audits: z.array(QuestionAuditSchema).min(1),
 });
 
 export type CriticReport = z.infer<typeof CriticReportSchema>;
@@ -177,6 +193,8 @@ export const PatchRecordSchema = z.object({
   scoreBefore: z.number().min(0).max(100),
   scoreAfter: z.number().min(0).max(100),
   passedAfter: z.boolean(),
+  decision: z.enum(["accepted", "reverted"]).default("accepted"),
+  rollbackReason: z.string().nullable().default(null),
   directive: z.string(),
   beforeQuestion: QuizQuestionSchema,
   afterQuestion: QuizQuestionSchema,
@@ -194,6 +212,8 @@ export const PipelineResultSchema = z.object({
   quiz: QuizDraftSchema,
   initialCritic: CriticReportSchema,
   finalCritic: CriticReportSchema,
+  criticSkipped: z.boolean().default(false),
+  criticSkipReason: z.string().nullable().default(null),
   patches: z.array(PatchRecordSchema),
   steps: z.array(StepTraceSchema),
   totalDurationMs: z.number().int().min(0),
@@ -233,6 +253,11 @@ export type PipelineEvent =
       phase: "initial" | "final";
       report: CriticReport;
       failingIds: string[];
+    }
+  | {
+      type: "critic:skipped";
+      phase: "critic" | "patcher";
+      reason: string;
     }
   | {
       type: "patch:applied";

@@ -78,10 +78,11 @@ Paid search tools (`googleSearch` on Gemini Free Tier, `:online` on OpenRouter `
 3. **2-Pass Automatic Broadening (`simplifySearchQuery`)**: If LLM-generated quoted/verbose queries return `< 3` items in Pass 1, Pass 2 automatically strips quotes/years and retries with 4-word core keywords + `fallbackTopic`.
 4. **Deterministic Citation Binding (`sanitizeQuizCitations`)**: Strips any `[S#]` ID not present in the retrieved `GroundingBundle.sources`.
 
-### C. Cross-Family Critic & Reasoning-Token Protection
-- **Cross-Family Critic:** Pairing **Baidu ERNIE 5.5 Flash** (Generator) with **NVIDIA Nemotron 3.5 Super** (Critic) on OpenRouter—or **Gemini 4 Hydrogen** with **Gemini 3.8 Flash** on Gemini—eliminates same-model self-preference bias.
+### C. Critic Separation, Best-of-Two Rollback & Reasoning-Token Protection
+- **Cross-Family vs Dual-Model Critic:** Uses **cross-family critique in OpenRouter mode** (Baidu ERNIE 5.5 Flash generating + NVIDIA Nemotron 3.5 Super judging) and **dual-model separation in Gemini mode** (Gemini 4 Hydrogen generating + Gemini 3.8 Flash judging) to reduce self-preference bias. When `sources.length === 0`, the Critic dynamically switches axis #1 from Factual Grounding to **Domain Accuracy & Conceptual Soundness**.
+- **Post-Patch Guardrails & Best-of-Two Rollback:** Surgical patches lock each question's original `bloomLevel`, re-validate via Zod + `sanitizeQuizCitations()`, and re-score ONLY the patched items—keeping the patch only if it strictly improves over the original score (otherwise reverting automatically).
 - **Reasoning-Token Starvation Guard:** In OpenRouter, reasoning models spend `max_tokens` inside hidden `message.reasoning` leaving `message.content: ""`. Passing `reasoning: { enabled: false }` and embedding the exact JSON schema contract in `systemPrompt` eliminated `Unexpected end of JSON input`.
-- **Non-Empty Audit Guard:** `CriticReportSchema` enforces `.min(1)` on `audits` and `normalizeCriticReport()` recomputes `totalScore` and `passed = totalScore >= 80 && !hasFactualConflict` in TypeScript.
+- **Non-Empty Audit Guard:** `CriticLlmReportSchema` enforces `.min(1)` on `audits` during LLM parsing, and `normalizeCriticReport()` recomputes `totalScore` and `passed = totalScore >= 80 && !hasFactualConflict` in TypeScript. If Step 4 times out or errors, `critic:skipped` degrades gracefully and delivers the Zod-validated Step 3 quiz.
 
 ---
 

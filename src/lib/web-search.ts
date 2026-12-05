@@ -64,6 +64,88 @@ function isValidHttpUrl(candidate: string): URL | null {
   return null;
 }
 
+const PROPERTY_DOMAIN_KEYWORDS = [
+  "property",
+  "properti",
+  "real estate",
+  "realestate",
+  "proptech",
+  "rumah",
+  "rumah123",
+  "99.co",
+  "srx",
+  "kpr",
+  "mortgage",
+  "refinancing",
+  "takeover",
+  "hdb",
+  "ura",
+  "cea",
+  "absd",
+  "bsd",
+  "tdsr",
+  "msr",
+  "sora",
+  "ltv",
+  "ftv",
+  "ojk",
+  "ppn dtp",
+  "bphtb",
+  "developer",
+  "housing",
+  "perumahan",
+  "apartemen",
+  "apartment",
+  "condo",
+  "broker",
+  "agent",
+  "agen",
+  "realtor",
+  "land",
+  "tanah",
+  "shm",
+  "shgb",
+  "bi rate",
+  "bank indonesia",
+  "jabodetabek",
+  "jakarta",
+  "singapore",
+  "bto",
+  "resale",
+  "valuation",
+  "rent",
+  "sewa",
+  "lease",
+];
+
+/**
+ * Filters out clearly off-topic RSS hits (e.g. generic sermons, celebrity gossip)
+ * before assigning [S1..Sn] citations.
+ */
+export function isRelevantPropertyArticle(
+  title: string,
+  queryContext: string
+): boolean {
+  const lowerTitle = title.toLowerCase();
+  if (PROPERTY_DOMAIN_KEYWORDS.some((kw) => lowerTitle.includes(kw))) {
+    return true;
+  }
+
+  const queryTokens = simplifySearchQuery(queryContext, 8)
+    .toLowerCase()
+    .split(" ")
+    .filter((tok) => tok.length >= 4);
+
+  let overlap = 0;
+  for (const token of queryTokens) {
+    if (lowerTitle.includes(token)) {
+      overlap += 1;
+      if (overlap >= 2) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Cleans LLM-generated queries (quotes, parentheticals, multiple years) so
  * strict-AND search engines like Google News RSS return rich matches.
@@ -281,8 +363,11 @@ async function searchWithGoogleNewsRss(
   const sources: GroundedSource[] = [];
   const contextLines: string[] = [];
 
+  const relevanceSeed = [cleanQueries.join(" "), fallbackTopic ?? ""].join(" ");
+
   const appendItems = (items: ParsedRssItem[]) => {
     for (const item of items) {
+      if (!isRelevantPropertyArticle(item.title, relevanceSeed)) continue;
       const titleKey = item.title.toLowerCase();
       if (seenUrls.has(item.url) || seenTitles.has(titleKey)) continue;
       seenUrls.add(item.url);

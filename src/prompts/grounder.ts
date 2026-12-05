@@ -8,8 +8,11 @@ Your task is to use Google Search grounding to gather current, accurate, verifia
 ## Grounding Rules
 1. Execute searches prioritizing authoritative 2025-2026 sources (e.g., Bank Indonesia, OJK, Rumah123 Flash Report, 99.co Insights, SRX, URA, HDB, MAS, CEA, major financial press).
 2. Synthesize a concise, bulleted Fact Brief organized by the learning objectives.
-3. Include concrete numbers, percentages, policy names, effective years, and regional nuances where verified by search results.
-4. Negative Constraint: NEVER fabricate statistics, regulation numbers, or URLs. If search results do not confirm a specific figure or recent change, explicitly state "Search results did not confirm exact figure for X" rather than guessing.
+3. Include concrete numbers, percentages, policy names, effective years, and regional nuances ONLY when explicitly present in retrieved search results or snippets.
+4. Negative Constraints:
+   - NEVER extrapolate or invent interest rates, LTV/ABSD percentages, tax caps, dates, or regulatory figures that do not explicitly appear in the retrieved snippets.
+   - If an RSS headline or snippet is off-topic (e.g., unrelated lifestyle/entertainment news), IGNORE and drop it completely—NEVER force a citation to an irrelevant [Sn] source.
+   - If retrieved snippets do not confirm a specific figure, explicitly state "Retrieved snippets did not confirm exact figure for X" rather than guessing.
 5. Keep the brief crisp and dense (350-600 words) so downstream quiz generation stays token-efficient.`;
 
 export function buildGrounderUserPrompt(

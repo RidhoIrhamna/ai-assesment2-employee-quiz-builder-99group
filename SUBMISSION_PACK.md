@@ -29,7 +29,7 @@ Key evaluator files inside the repo:
 - `src/lib/llm-factory.ts`, `src/lib/openrouter.ts`, `src/lib/gemini.ts` — Dual-provider (`OpenRouter :free` + `@google/genai` SDK) abstraction, JSON repair, and `429` auto-fallback.
 - `src/lib/web-search.ts` — Free live web grounding cascade (Tavily optional + zero-key Google News RSS with 2-pass query broadening).
 - `samples/` — 3 full pre-generated pipeline traces (`agent-skills-2025.json`, `jakarta-market-updates.json`, `kpr-refinancing-id.json`).
-- `tests/` — 21 Vitest unit & edge-case tests across 5 files (`schemas`, `pipeline`, `openrouter`, `web-search`, `export`).
+- `tests/` — 27 Vitest unit & edge-case tests across 5 files (`schemas`, `pipeline`, `openrouter`, `web-search`, `export`).
 
 ---
 
@@ -168,12 +168,12 @@ Output strictly valid JSON matching the CriticReport schema.
 
 We built a **Dual-Provider `LlmClient` architecture** (`OpenRouter :free` + `@google/genai` Free Tier) and benchmarked both live on identical inputs (`"How to bake a chocolate cake"` guardrail + `"KPR & Refinancing Rules in Indonesia"` 5 MCQs):
 
-| Provider | Models Used (Cross-Family) | Total Latency | Critic Score | Live Sources |
+| Provider | Models Used | Total Latency | Critic Score | Live Sources |
 | :--- | :--- | :---: | :---: | :---: |
 | **OpenRouter `:free` (Active on Netlify)** | `baidu/ernie-5.5-flash-preview:free` (Steps 1–3) + `nvidia/nemotron-3.5-super-vl:free` (Step 4 Critic) + `openrouter/free` fallback | **`28.6s – 41.6s`** | **`100/100`** | **5 real URLs** |
 | **Google Gemini Free Tier** | `gemini-3.8-flash` (Steps 1, 2, 4) + `gemini-4-hydrogen` (Step 3) | `192.9s` | `95/100` | `0` (`googleSearch` 429; now uses `web-search.ts`) |
 
-- **Why OpenRouter `:free` won for live deployment:** **4.6x–6.4x faster** (`28.6s–41.6s` vs `192.9s`), zero credit card required, prevents Netlify serverless timeouts, and uses **two different model families** (Baidu ERNIE 5.5 Flash generating + NVIDIA Nemotron 3.5 Super judging) to prevent LLM-as-a-Judge self-preference bias.
+- **Why OpenRouter `:free` won for live deployment:** **4.6x–6.4x faster** (`28.6s–41.6s` vs `192.9s`), zero credit card required, prevents Netlify serverless timeouts, and uses **cross-family critique in OpenRouter mode** (Baidu ERNIE 5.5 Flash generating + NVIDIA Nemotron 3.5 Super judging) alongside **dual-model separation in Gemini mode** (Gemini 4 Hydrogen generating + Gemini 3.8 Flash judging) to reduce self-preference bias.
 - **Why we kept `@google/genai` in the codebase:** Preserves native SDK support (`GEMINI_FAST_MODEL` / `GEMINI_REASONING_MODEL`) so upgrading to Paid Gemini Search Grounding or switching providers requires only an environment variable change (`LLM_PROVIDER=gemini`).
 
 ---
@@ -192,5 +192,7 @@ We built a **Dual-Provider `LlmClient` architecture** (`OpenRouter :free` + `@go
 ## Box 4: Additional Docs / Architecture Diagram Links
 
 - Architecture Deep Dive & Sequence Diagrams: `ARCHITECTURE.md`
+- Engineering Devlog & Hardening Trade-Offs: `DEVLOG.md`
+- High-Contrast Architecture Diagram SVG: `mermaid-diagram.svg`
 - Humanist Design Contract: `DESIGN.md`
 - Pre-generated Demo Traces: `samples/kpr-refinancing-id.json`, `samples/agent-skills-2025.json`, `samples/jakarta-market-updates.json`

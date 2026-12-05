@@ -53,6 +53,7 @@ interface OrchestratorTracePanelProps {
   totalUsage: TokenUsage | null;
   totalDurationMs: number | null;
   guardrailRejection: GuardrailRejectionState | null;
+  criticSkippedReason: string | null;
   errorState: PipelineErrorState | null;
   onSelectSuggestedTopic: (topic: string) => void;
   onSwitchToDemoMode: () => void;
@@ -80,8 +81,8 @@ const IDLE_STAGES: Array<{
   },
   {
     num: "04",
-    title: "Cross-Family Critic Gate",
-    note: "Audits every question on a 4-axis rubric; surgically patches failing items (< 80) once.",
+    title: "Quality Gate Critic",
+    note: "Cross-family critique in OpenRouter mode; dual-model separation in Gemini mode—patches failing items (< 80) once.",
   },
 ];
 
@@ -97,6 +98,7 @@ export function OrchestratorTracePanel({
   totalUsage,
   totalDurationMs,
   guardrailRejection,
+  criticSkippedReason,
   errorState,
   onSelectSuggestedTopic,
   onSwitchToDemoMode,
@@ -111,7 +113,14 @@ export function OrchestratorTracePanel({
     activeStep !== null ||
     completedSteps.length > 0 ||
     guardrailRejection !== null ||
+    criticSkippedReason !== null ||
     errorState !== null;
+
+  const GROUNDING_MODE_LABELS: Record<string, string> = {
+    tavily: "Tavily Web",
+    rss_snippets: "RSS Snippets",
+    ungrounded: "Ungrounded Domain",
+  };
 
   return (
     <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[0_1px_2px_rgba(28,36,32,0.04)] sm:p-7">
@@ -307,9 +316,15 @@ export function OrchestratorTracePanel({
       {/* Grounded Sources as Editorial Citations */}
       {grounding && (
         <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-primary)]">
-            <Globe className="h-3.5 w-3.5 text-[var(--accent-forest)]" />
-            <span>Verified web sources ({grounding.sources.length})</span>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--ink-primary)]">
+            <div className="flex items-center gap-1.5">
+              <Globe className="h-3.5 w-3.5 text-[var(--accent-forest)]" />
+              <span>Verified web sources ({grounding.sources.length})</span>
+            </div>
+            <span className="font-mono-tabular rounded bg-[var(--bg-inset)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
+              {GROUNDING_MODE_LABELS[grounding.groundingMode] ??
+                grounding.groundingMode}
+            </span>
           </div>
 
           {grounding.isFallbackUngrounded ? (
@@ -342,8 +357,18 @@ export function OrchestratorTracePanel({
         </div>
       )}
 
+      {/* Critic Skipped Graceful Degradation Banner */}
+      {criticSkippedReason && (
+        <div className="mt-5 rounded-xl border border-[var(--accent-clay)]/30 bg-[var(--accent-clay-soft)] p-3.5 text-xs text-[var(--ink-secondary)]">
+          <strong className="font-semibold text-[var(--ink-primary)]">
+            Quality Gate notice:
+          </strong>{" "}
+          {criticSkippedReason}
+        </div>
+      )}
+
       {/* Critic Audit & Targeted Patch Diff */}
-      {displayedCritic && (
+      {displayedCritic && displayedCritic.audits.length > 0 && (
         <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
           <div className="mb-2.5 flex items-baseline justify-between">
             <span className="text-xs font-semibold text-[var(--ink-primary)]">
@@ -402,7 +427,7 @@ export function OrchestratorTracePanel({
                       }
                       className="flex w-full items-center justify-between font-semibold text-[var(--ink-primary)]"
                     >
-                      <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-flex flex-wrap items-center gap-1.5">
                         <Wrench className="h-3.5 w-3.5 text-[var(--accent-clay)]" />
                         <span>
                           Targeted 1x patch on{" "}
@@ -418,6 +443,17 @@ export function OrchestratorTracePanel({
                             {patch.scoreAfter}/100
                           </span>
                         </span>
+                        <span
+                          className={`font-mono-tabular rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                            patch.decision === "reverted"
+                              ? "bg-[var(--bg-surface)] text-[var(--accent-clay)]"
+                              : "bg-[var(--accent-sage)] text-[var(--accent-forest)]"
+                          }`}
+                        >
+                          {patch.decision === "reverted"
+                            ? "Reverted"
+                            : "Accepted"}
+                        </span>
                       </span>
                       {isOpen ? (
                         <ChevronUp className="h-4 w-4 text-[var(--ink-muted)]" />
@@ -428,6 +464,11 @@ export function OrchestratorTracePanel({
 
                     {isOpen && (
                       <div className="mt-3 space-y-2.5 border-t border-[var(--accent-clay)]/20 pt-2.5 text-xs">
+                        {patch.rollbackReason && (
+                          <p className="rounded-lg border border-[var(--accent-clay)]/25 bg-[var(--bg-surface)] px-2.5 py-1.5 text-[var(--accent-clay)]">
+                            <strong>Rollback:</strong> {patch.rollbackReason}
+                          </p>
+                        )}
                         <p className="text-[var(--ink-secondary)]">
                           <strong className="text-[var(--ink-primary)]">
                             Critic directive:

@@ -3,6 +3,15 @@ import { OpenRouterLlmClient } from "@/lib/openrouter";
 
 export type LlmProvider = "auto" | "gemini" | "openrouter";
 
+export function describeCriticStrategy(
+  provider: "gemini" | "openrouter"
+): string {
+  if (provider === "openrouter") {
+    return "Cross-family critique in OpenRouter mode (Baidu ERNIE 5.5 Flash generator audited by NVIDIA Nemotron 3.5 Super critic).";
+  }
+  return "Dual-model separation in Gemini mode (Gemini 4 Hydrogen generator audited by Gemini 3.8 Flash critic).";
+}
+
 export function createLlmClient(preferredProvider?: LlmProvider): {
   provider: "gemini" | "openrouter";
   client: LlmClient;

@@ -6,7 +6,11 @@ export {
   buildGeneratorUserPrompt,
   buildTargetedPatchUserPrompt,
 } from "./generator";
-export { CRITIC_SYSTEM_PROMPT, buildCriticUserPrompt } from "./critic";
+export {
+  CRITIC_SYSTEM_PROMPT,
+  buildCriticSystemPrompt,
+  buildCriticUserPrompt,
+} from "./critic";
 
 import { PLANNER_SYSTEM_PROMPT } from "./planner";
 import { GROUNDER_SYSTEM_PROMPT } from "./grounder";

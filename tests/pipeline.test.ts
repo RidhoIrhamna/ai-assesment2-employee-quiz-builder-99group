@@ -419,9 +419,276 @@ describe("4-Step Agentic Pipeline Edge Cases", () => {
     const result = await runQuizPipeline(BASE_REQUEST, mockClient, () => {});
     expect(result).not.toBeNull();
     expect(result?.grounding.isFallbackUngrounded).toBe(true);
+    expect(result?.grounding.groundingMode).toBe("ungrounded");
     expect(result?.grounding.fallbackNotice).toContain("Free Tier");
     for (const q of result!.quiz.questions) {
       expect(q.citedSourceIds).toEqual([]);
     }
+  });
+
+  it("6. Switches Critic rubric to Domain Accuracy & Conceptual Soundness when ungrounded", async () => {
+    let callIdx = 0;
+    let criticSystemSeen = "";
+
+    const mockClient: LlmClient = {
+      getModelForTier: () => "ernie-free",
+      async generateStructuredJson<T>(
+        params: StructuredJsonParams<T>
+      ): Promise<StructuredJsonResult<T>> {
+        callIdx += 1;
+        if (callIdx === 1) {
+          return {
+            data: VALID_PLAN as T,
+            model: "ernie-free",
+            fallbackUsed: false,
+            usage: { promptTokens: 100, candidatesTokens: 50, totalTokens: 150 },
+          };
+        }
+        if (callIdx === 2) {
+          return {
+            data: makeDraft(5, []) as T,
+            model: "ernie-free",
+            fallbackUsed: false,
+            usage: { promptTokens: 200, candidatesTokens: 300, totalTokens: 500 },
+          };
+        }
+        criticSystemSeen = params.systemPrompt;
+        const report: CriticReport = {
+          overallScore: 90,
+          audits: Array.from({ length: 5 }, (_, i) => ({
+            questionId: `Q${i + 1}`,
+            scores: {
+              factualGrounding: 32,
+              distractorQuality: 22,
+              clarityUnambiguity: 18,
+              roleRelevance: 18,
+            },
+            totalScore: 90,
+            hasFactualConflict: false,
+            passed: true,
+            critique: "Conceptually sound.",
+            revisionDirective: null,
+          })),
+          summaryNotes: "Passed in ungrounded domain mode.",
+        };
+        return {
+          data: report as T,
+          model: "nemotron-free",
+          fallbackUsed: false,
+          usage: { promptTokens: 150, candidatesTokens: 90, totalTokens: 240 },
+        };
+      },
+      async generateGroundedResearch(): Promise<GroundedResearchResult> {
+        return {
+          factBrief: "Core KPR principles.",
+          sources: [],
+          groundingMode: "ungrounded",
+          model: "ernie-free",
+          fallbackUsed: true,
+          usage: { promptTokens: 80, candidatesTokens: 80, totalTokens: 160 },
+        };
+      },
+    };
+
+    const result = await runQuizPipeline(BASE_REQUEST, mockClient, () => {});
+    expect(result?.grounding.groundingMode).toBe("ungrounded");
+    expect(criticSystemSeen).toContain("Domain Accuracy & Conceptual Soundness");
+    expect(criticSystemSeen).toContain("Do NOT require [Sn] citations");
+  });
+
+  it("7. Locks original bloomLevel and executes best-of-two rollback when patched score does not improve", async () => {
+    let callIdx = 0;
+
+    const mockClient: LlmClient = {
+      getModelForTier: () => "test-model",
+      async generateStructuredJson<T>(): Promise<StructuredJsonResult<T>> {
+        callIdx += 1;
+        if (callIdx === 1) {
+          return {
+            data: VALID_PLAN as T,
+            model: "test-model",
+            fallbackUsed: false,
+            usage: { promptTokens: 50, candidatesTokens: 50, totalTokens: 100 },
+          };
+        }
+        if (callIdx === 2) {
+          const draft = makeDraft(5, ["S1"]);
+          draft.questions[1].bloomLevel = "Analysis";
+          draft.questions[1].questionText = "Original Analysis Q2 that scored 72";
+          return {
+            data: draft as T,
+            model: "test-model",
+            fallbackUsed: false,
+            usage: { promptTokens: 100, candidatesTokens: 100, totalTokens: 200 },
+          };
+        }
+        if (callIdx === 3) {
+          const initial: CriticReport = {
+            overallScore: 86,
+            audits: [1, 2, 3, 4, 5].map((n) => ({
+              questionId: `Q${n}`,
+              scores:
+                n === 2
+                  ? {
+                      factualGrounding: 24,
+                      distractorQuality: 16,
+                      clarityUnambiguity: 16,
+                      roleRelevance: 16,
+                    }
+                  : {
+                      factualGrounding: 32,
+                      distractorQuality: 22,
+                      clarityUnambiguity: 18,
+                      roleRelevance: 18,
+                    },
+              totalScore: n === 2 ? 72 : 90,
+              hasFactualConflict: false,
+              passed: n !== 2,
+              critique: n === 2 ? "Needs sharper distractors." : "Good.",
+              revisionDirective: n === 2 ? "Sharpen Q2." : null,
+            })),
+            summaryNotes: "Q2 flagged.",
+          };
+          return {
+            data: initial as T,
+            model: "test-model",
+            fallbackUsed: false,
+            usage: { promptTokens: 80, candidatesTokens: 80, totalTokens: 160 },
+          };
+        }
+        if (callIdx === 4) {
+          // Patcher tries to change bloomLevel to Recall and produces a weaker score (65)
+          const patched: TargetedPatchOutput = {
+            patchedQuestions: [
+              {
+                ...makeQuestion("Q2", ["S1"]),
+                bloomLevel: "Recall",
+                questionText: "Worse patched Q2 that should be rolled back",
+              },
+            ],
+          };
+          return {
+            data: patched as T,
+            model: "test-model",
+            fallbackUsed: false,
+            usage: { promptTokens: 60, candidatesTokens: 60, totalTokens: 120 },
+          };
+        }
+        // Re-Critic scores patched Q2 at 65 (< 72)
+        const reAudit: CriticReport = {
+          overallScore: 65,
+          audits: [
+            {
+              questionId: "Q2",
+              scores: {
+                factualGrounding: 20,
+                distractorQuality: 15,
+                clarityUnambiguity: 15,
+                roleRelevance: 15,
+              },
+              totalScore: 65,
+              hasFactualConflict: false,
+              passed: false,
+              critique: "Regressed.",
+              revisionDirective: "Revert.",
+            },
+          ],
+          summaryNotes: "Regressed.",
+        };
+        return {
+          data: reAudit as T,
+          model: "test-model",
+          fallbackUsed: false,
+          usage: { promptTokens: 50, candidatesTokens: 50, totalTokens: 100 },
+        };
+      },
+      async generateGroundedResearch(): Promise<GroundedResearchResult> {
+        return {
+          factBrief: "Verified KPR rules [S1].",
+          sources: [
+            {
+              id: "S1",
+              title: "OJK",
+              url: "https://ojk.go.id",
+              domain: "ojk.go.id",
+            },
+          ],
+          groundingMode: "rss_snippets",
+          model: "test-model",
+          fallbackUsed: false,
+          usage: { promptTokens: 40, candidatesTokens: 40, totalTokens: 80 },
+        };
+      },
+    };
+
+    const result = await runQuizPipeline(BASE_REQUEST, mockClient, () => {});
+    expect(result?.patches).toHaveLength(1);
+    expect(result?.patches[0].decision).toBe("reverted");
+    expect(result?.patches[0].rollbackReason).toContain("Best-of-two rollback");
+    // Original Q2 text and Analysis bloomLevel preserved!
+    const finalQ2 = result?.quiz.questions.find((q) => q.id === "Q2");
+    expect(finalQ2?.questionText).toBe("Original Analysis Q2 that scored 72");
+    expect(finalQ2?.bloomLevel).toBe("Analysis");
+    expect(result?.finalCritic.audits.find((a) => a.questionId === "Q2")?.totalScore).toBe(72);
+  });
+
+  it("8. Emits critic:skipped and delivers Step 3 quiz cleanly when Step 4 Critic times out", async () => {
+    let callIdx = 0;
+
+    const mockClient: LlmClient = {
+      getModelForTier: () => "test-model",
+      async generateStructuredJson<T>(): Promise<StructuredJsonResult<T>> {
+        callIdx += 1;
+        if (callIdx === 1) {
+          return {
+            data: VALID_PLAN as T,
+            model: "test-model",
+            fallbackUsed: false,
+            usage: { promptTokens: 50, candidatesTokens: 50, totalTokens: 100 },
+          };
+        }
+        if (callIdx === 2) {
+          return {
+            data: makeDraft(5, ["S1"]) as T,
+            model: "test-model",
+            fallbackUsed: false,
+            usage: { promptTokens: 100, candidatesTokens: 100, totalTokens: 200 },
+          };
+        }
+        // Step 4 Critic hangs longer than timeout
+        return new Promise(() => {});
+      },
+      async generateGroundedResearch(): Promise<GroundedResearchResult> {
+        return {
+          factBrief: "Verified brief [S1].",
+          sources: [
+            {
+              id: "S1",
+              title: "OJK",
+              url: "https://ojk.go.id",
+              domain: "ojk.go.id",
+            },
+          ],
+          groundingMode: "rss_snippets",
+          model: "test-model",
+          fallbackUsed: false,
+          usage: { promptTokens: 40, candidatesTokens: 40, totalTokens: 80 },
+        };
+      },
+    };
+
+    const events: PipelineEvent[] = [];
+    const result = await runQuizPipeline(
+      BASE_REQUEST,
+      mockClient,
+      (ev) => events.push(ev),
+      { stepTimeoutsMs: { critic: 25 } }
+    );
+
+    expect(result).not.toBeNull();
+    expect(result?.criticSkipped).toBe(true);
+    expect(result?.quiz.questions).toHaveLength(5);
+    expect(events.some((e) => e.type === "critic:skipped")).toBe(true);
+    expect(events.some((e) => e.type === "quiz:ready")).toBe(true);
   });
 });

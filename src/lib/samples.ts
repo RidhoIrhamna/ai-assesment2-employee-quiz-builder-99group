@@ -41,13 +41,23 @@ const RAW_SAMPLES: Array<{
   },
 ];
 
-export const DEMO_SAMPLES: SampleMetadata[] = RAW_SAMPLES.map((entry) => ({
-  id: entry.id,
-  title: entry.title,
-  subtitle: entry.subtitle,
-  highlightBadge: entry.highlightBadge,
-  result: PipelineResultSchema.parse(entry.raw),
-}));
+export const DEMO_SAMPLES: SampleMetadata[] = RAW_SAMPLES.map((entry) => {
+  const parsed = PipelineResultSchema.parse(entry.raw);
+  return {
+    id: entry.id,
+    title: entry.title,
+    subtitle: entry.subtitle,
+    highlightBadge: entry.highlightBadge,
+    result: {
+      ...parsed,
+      grounding: {
+        ...parsed.grounding,
+        groundingMode:
+          parsed.grounding.sources.length > 0 ? "rss_snippets" : "ungrounded",
+      },
+    },
+  };
+});
 
 export function getSampleById(id?: string): SampleMetadata {
   return DEMO_SAMPLES.find((s) => s.id === id) ?? DEMO_SAMPLES[0];

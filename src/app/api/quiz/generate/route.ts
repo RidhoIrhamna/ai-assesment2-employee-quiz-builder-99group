@@ -59,11 +59,21 @@ export async function POST(req: Request) {
 
   const body = parsedBody.data;
 
+  const encoder = new TextEncoder();
+
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send = (event: PipelineEvent) => {
         controller.enqueue(encodeSse(event));
       };
+
+      const heartbeat = setInterval(() => {
+        try {
+          controller.enqueue(encoder.encode(": ping\n\n"));
+        } catch {
+          clearInterval(heartbeat);
+        }
+      }, 6000);
 
       try {
         if (body.mode === "demo") {
@@ -168,6 +178,7 @@ export async function POST(req: Request) {
           suggestDemoMode: classified.suggestDemoMode,
         });
       } finally {
+        clearInterval(heartbeat);
         try {
           controller.close();
         } catch {

@@ -110,4 +110,36 @@ describe("Live Web Search (Tavily + Zero-Key Google News RSS)", () => {
     expect(res.sources.length).toBeGreaterThanOrEqual(2);
     expect(fetchMock.mock.calls.length).toBeGreaterThan(2);
   });
+
+  it("drops clearly off-topic RSS headlines before assigning [S1..Sn] citations", async () => {
+    delete process.env.TAVILY_API_KEY;
+    const MIXED_RSS = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <item>
+    <title>Gaining success while losing God's delight - Sermon Weekly</title>
+    <link>https://news.google.com/rss/articles/irrelevant1</link>
+    <source url="https://example.org">example.org</source>
+  </item>
+  <item>
+    <title>Top property agent skills in Singapore &amp; Rumah123 digital leads</title>
+    <link>https://news.google.com/rss/articles/relevant1</link>
+    <source url="https://www.edgeprop.sg">edgeprop.sg</source>
+  </item>
+</channel></rss>`;
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(MIXED_RSS, { status: 200 }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const res = await fetchLiveWebSources(
+      ["top skills property agent 2025"],
+      "ID_SG",
+      "Top skills of a property agent in 2025"
+    );
+
+    expect(res.sources).toHaveLength(1);
+    expect(res.sources[0].domain).toBe("edgeprop.sg");
+    expect(res.contextText).not.toContain("Sermon Weekly");
+  });
 });

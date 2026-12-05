@@ -12,27 +12,32 @@ From any property-industry topic (e.g., *"Top skills of a property agent in 2025
 
 ## Architecture Overview
 
+![99 Group Employee Quiz Studio Pipeline Architecture](mermaid-diagram.svg)
+
 ```mermaid
 flowchart TD
-    UI["Next.js App Router Studio (pretty-ui Editorial UI)"] --> API["POST /api/quiz/generate (SSE Stream)"]
-    API --> MODE{"Execution Mode"}
-    MODE -- "Curated Samples (Demo)" --> SAMPLE["Replay Static Samples (samples/*.json)"]
-    MODE -- "Live AI Model" --> FACTORY["Dual-Provider Factory (OpenRouter :free | Gemini)"]
+    subgraph Client["Client & SSE Layer"]
+        UI["Next.js App Router Studio (pretty-ui Editorial UI)"] --> API["POST /api/quiz/generate (Input 5-200 chars + 6s SSE Heartbeat)"]
+        API --> DEMO["Curated Samples Demo Mode (samples/*.json)"]
+        API --> FAC["Dual-Provider Factory (OpenRouter :free | Gemini)"]
+    end
 
-    FACTORY --> S1["Step 1: Domain Guardrail & Query Planner (Fast Tier)"]
-    S1 --> G1{"Real Estate / 99 Group?"}
-    G1 -- "No (e.g., Bake a Cake)" --> REJECT["Halt at Step 1 + Suggest 3 Property Topics"]
-    G1 -- "Yes (Objectives + Queries)" --> S2["Step 2: Live Web Grounding (Tavily -> Google News RSS 2-Pass -> Gemini Search)"]
+    subgraph Grounding["Steps 1 & 2 — Guardrail, Planning & Free Live Grounding"]
+        FAC --> S1["Step 1: Guardrail & Query Planner (Fast Tier, 18s timeout)"]
+        S1 -- "Off-Topic" --> REJ["Halt at Step 1 (guardrail:rejected) + Suggest 3 Topics"]
+        S1 -- "Valid PropTech" --> S2["Step 2: Tavily -> Google News RSS (2-Pass Broadening + Filter) -> GroundingBundle"]
+    end
 
-    S2 --> BUNDLE["Build GroundingBundle ([S1..Sn] URLs + Fact Brief)"]
-    BUNDLE --> S3["Step 3: Bloom-Mapped Quiz Generator (Reasoning Tier)"]
-    S3 --> ZOD["Zod Validation + JSON Repair + Citation Sanitizer"]
-    ZOD --> S4["Step 4: Cross-Family Critic Judge (Deterministic 35/25/20/20 Rubric)"]
-
-    S4 --> GATE{"Any Question < 80/100?"}
-    GATE -- "No" --> READY["quiz:ready + Immediate Download (MD / CSV / JSON / HTML / Print PDF)"]
-    GATE -- "Yes (Max 1x)" --> PATCH["Targeted Surgical Patch (Failing IDs Only)"]
-    PATCH --> REEVAL["Critic Re-Score -> quiz:ready"]
+    subgraph QualityGate["Steps 3 & 4 — Synthesis, Ungrounded-Aware Critic & Rollback"]
+        S2 --> S3["Step 3: Bloom Quiz Generator (Reasoning Tier + Zod + Citation Sanitizer)"]
+        S3 --> S4["Step 4: Quality Gate Critic (35/25/20/20 Rubric, 18s timeout)"]
+        S4 -- "Timeout / Error" --> SKIP["critic:skipped -> Deliver Validated Step 3 Quiz"]
+        S4 -- "All >= 80" --> READY["quiz:ready + Immediate Exports (MD / CSV / JSON / HTML / PDF)"]
+        S4 -- "Any < 80 (Max 1x)" --> PATCH["Surgical Patch (Locked bloomLevel + Zod + Re-Critic Patched Only)"]
+        PATCH -- "Best-of-Two Check" --> ROLL["Accept if Improved, Else Revert to Original"]
+        ROLL --> READY
+        SKIP --> READY
+    end
 ```
 
 ---
@@ -46,7 +51,7 @@ Both providers implement a shared `LlmClient` contract ([`src/lib/llm-factory.ts
 | **1. Guardrail & Planner** | `baidu/ernie-5.5-flash-preview:free` | `gemini-3.8-flash` (`thinkingBudget: 0`) |
 | **2. Live Web Grounding** | `web-search.ts` (Tavily / Google News RSS 2-Pass) + `ernie-5.5-flash-preview:free` | Native `googleSearch` -> auto-fallback to `web-search.ts` on `429` |
 | **3. Bloom Quiz Generator & Patcher** | `baidu/ernie-5.5-flash-preview:free` (1M ctx, `structured_outputs: true`) | `gemini-4-hydrogen` |
-| **4. Cross-Family Critic Judge** | `nvidia/nemotron-3.5-super-vl:free` *(different family prevents self-bias)* | `gemini-3.8-flash` *(different family prevents self-bias)* |
+| **4. Critic Quality Gate** | `nvidia/nemotron-3.5-super-vl:free` *(cross-family critique in OpenRouter mode)* | `gemini-3.8-flash` *(dual-model separation in Gemini mode)* |
 | **Auto-Fallback** | `openrouter/free` | `gemini-3.8-flash` |
 | **Measured Live Time (5 MCQs + Guardrail)** | **`28.6s – 41.6s`** (with 5 live sources, Critic `100/100`) | `192.9s` (Critic `95/100`) |
 
@@ -107,8 +112,10 @@ npm run dev
 ```text
 ├── README.md                  # Project overview, benchmark & Netlify deployment guide
 ├── ARCHITECTURE.md            # Deep pipeline design, rubric math & engineering retrospective
+├── DEVLOG.md                  # Chronological engineering log, trade-offs & hardening fixes
 ├── SUBMISSION_PACK.md         # Copy-paste answers aligned to 99 Group Section 2 form boxes
 ├── DESIGN.md                  # pretty-ui humanist editorial design contract & tokens
+├── mermaid-diagram.svg        # High-contrast light-theme SVG pipeline diagram
 ├── PLAN.md                    # Initial architectural blueprint
 ├── netlify.toml               # Netlify Next.js build & serverless bundling config
 ├── scripts/
@@ -120,5 +127,5 @@ npm run dev
 │   ├── components/            # Composer, Pipeline Ledger, Quiz Runner, Export Bar, Prompt Modal
 │   └── app/                   # Next.js App Router pages & SSE API routes
 ├── samples/                   # Pre-generated 99 Group runs (powers Curated Samples / Demo Mode)
-└── tests/                     # Vitest suite (21 tests across schemas, pipeline, openrouter, web-search, export)
+└── tests/                     # Vitest suite (27 tests across schemas, pipeline, openrouter, web-search, export)
 ```

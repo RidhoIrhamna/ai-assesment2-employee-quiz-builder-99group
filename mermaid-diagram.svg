@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 820" width="1080" height="820" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">99 Group Employee Quiz Studio — 4-Step Agentic Pipeline</title>
+  <desc id="diagram-desc">High-contrast light editorial architecture diagram showing Client SSE UI, Guardrail &amp; Query Planner, Free Live Web Grounding, Bloom Quiz Synthesis, Cross-Family Critic Quality Gate with Best-of-Two Rollback, and Multi-Format Export.</desc>
+
+  <defs>
+    <marker id="arrow-forest" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E5B45" />
+    </marker>
+    <marker id="arrow-clay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B4532A" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#515B55" />
+    </marker>
+  </defs>
+
+  <!-- High-Contrast Light Background -->
+  <rect x="0" y="0" width="1080" height="820" fill="#FFFDF9" />
+  <rect x="16" y="16" width="1048" height="788" rx="16" fill="#F6F3EC" stroke="#E4DDD0" stroke-width="1.5" />
+
+  <!-- Title Banner -->
+  <text x="48" y="56" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="700" fill="#1C2420">99 Group Employee Quiz Studio — Agentic Pipeline Architecture</text>
+  <text x="48" y="79" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#515B55">Dual-Provider AI (OpenRouter :free | Gemini) • SSE 6s Heartbeat • 2-Pass Live Web Grounding • Cross-Family Critic &amp; Best-of-Two Rollback</text>
+
+  <!-- Subgraph 1: Client & Streaming Layer -->
+  <rect x="44" y="102" width="992" height="104" rx="12" fill="#FFFDF9" stroke="#CFC5B4" stroke-width="1.5" />
+  <text x="64" y="124" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#1E5B45">CLIENT &amp; SSE STREAM LAYER</text>
+
+  <rect x="64" y="138" width="270" height="52" rx="8" fill="#EFECE3" stroke="#CFC5B4" stroke-width="1.2" />
+  <text x="199" y="161" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">Next.js Editorial Studio UI</text>
+  <text x="199" y="179" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">Topic, Role, Region (ID/SG), 5-10 MCQs</text>
+
+  <line x1="334" y1="164" x2="394" y2="164" stroke="#1E5B45" stroke-width="2" marker-end="url(#arrow-forest)" />
+
+  <rect x="398" y="138" width="280" height="52" rx="8" fill="#E6F0EB" stroke="#1E5B45" stroke-width="1.4" />
+  <text x="538" y="161" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">POST /api/quiz/generate (SSE)</text>
+  <text x="538" y="179" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#1E5B45">Input Guardrail (5-200 chars) + 6s :ping</text>
+
+  <line x1="678" y1="164" x2="738" y2="164" stroke="#515B55" stroke-width="1.8" marker-end="url(#arrow-slate)" />
+
+  <rect x="742" y="138" width="274" height="52" rx="8" fill="#EFECE3" stroke="#CFC5B4" stroke-width="1.2" />
+  <text x="879" y="161" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">Curated Samples (Demo Mode)</text>
+  <text x="879" y="179" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">Instant replay from samples/*.json ($0)</text>
+
+  <!-- Arrow from API to Orchestrator -->
+  <line x1="538" y1="190" x2="538" y2="236" stroke="#1E5B45" stroke-width="2" marker-end="url(#arrow-forest)" />
+  <text x="550" y="218" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#1E5B45">Live AI Model Mode</text>
+
+  <!-- Subgraph 2: Step 1 & Step 2 Grounding -->
+  <rect x="44" y="240" width="992" height="198" rx="12" fill="#FFFDF9" stroke="#CFC5B4" stroke-width="1.5" />
+  <text x="64" y="262" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#1E5B45">STEP 1 &amp; STEP 2 — DOMAIN GUARDRAIL, PLANNING &amp; LIVE WEB GROUNDING</text>
+
+  <!-- Step 1 -->
+  <rect x="64" y="280" width="290" height="64" rx="8" fill="#E6F0EB" stroke="#1E5B45" stroke-width="1.4" />
+  <text x="209" y="303" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">Step 1: Guardrail &amp; Planner</text>
+  <text x="209" y="321" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">Fast Tier • Objectives, Queries, Bloom Quota</text>
+  <text x="209" y="336" text-anchor="middle" font-family="monospace" font-size="10" fill="#1E5B45">timeout: 18s • strict Zod JSON</text>
+
+  <!-- Off-topic Reject -->
+  <line x1="209" y1="344" x2="209" y2="372" stroke="#B4532A" stroke-width="1.8" marker-end="url(#arrow-clay)" />
+  <rect x="64" y="376" width="290" height="48" rx="8" fill="#FAF0E9" stroke="#B4532A" stroke-width="1.3" />
+  <text x="209" y="397" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#B4532A">Off-Topic? Halt (guardrail:rejected)</text>
+  <text x="209" y="413" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">Suggest 3 valid 99 Group property topics</text>
+
+  <!-- Valid arrow Step 1 -> Step 2 -->
+  <line x1="354" y1="312" x2="416" y2="312" stroke="#1E5B45" stroke-width="2" marker-end="url(#arrow-forest)" />
+  <text x="385" y="304" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#1E5B45">Valid</text>
+
+  <!-- Step 2 Web Search -->
+  <rect x="420" y="280" width="310" height="144" rx="8" fill="#EFECE3" stroke="#CFC5B4" stroke-width="1.3" />
+  <text x="575" y="303" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">Step 2: Live Web Search Cascade</text>
+  <text x="575" y="323" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">1. Tavily API (if TAVILY_API_KEY set)</text>
+  <text x="575" y="341" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">2. Zero-Key Google News RSS (ID / SG)</text>
+  <text x="575" y="359" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">3. 2-Pass Broadening + Relevance Filter</text>
+  <text x="575" y="377" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">4. Strict Anti-Extrapolation Fact Brief</text>
+  <text x="575" y="405" text-anchor="middle" font-family="monospace" font-size="10" fill="#1E5B45">mode: tavily | rss_snippets | ungrounded</text>
+
+  <line x1="730" y1="352" x2="774" y2="352" stroke="#1E5B45" stroke-width="2" marker-end="url(#arrow-forest)" />
+
+  <!-- Grounding Bundle -->
+  <rect x="778" y="304" width="238" height="96" rx="8" fill="#E6F0EB" stroke="#1E5B45" stroke-width="1.4" />
+  <text x="897" y="328" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">GroundingBundle</text>
+  <text x="897" y="348" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">Numbered [S1..Sn] URLs</text>
+  <text x="897" y="366" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">+ Fact Brief + Mode Badge</text>
+  <text x="897" y="386" text-anchor="middle" font-family="monospace" font-size="10" fill="#1E5B45">SSE: grounding:sources</text>
+
+  <!-- Arrow Down to Step 3 & Step 4 -->
+  <line x1="897" y1="400" x2="897" y2="466" stroke="#1E5B45" stroke-width="2" />
+  <line x1="897" y1="466" x2="209" y2="466" stroke="#1E5B45" stroke-width="2" />
+  <line x1="209" y1="466" x2="209" y2="486" stroke="#1E5B45" stroke-width="2" marker-end="url(#arrow-forest)" />
+
+  <!-- Subgraph 3: Synthesis & Quality Gate -->
+  <rect x="44" y="478" width="992" height="214" rx="12" fill="#FFFDF9" stroke="#CFC5B4" stroke-width="1.5" />
+  <text x="64" y="500" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2" fill="#1E5B45">STEP 3 &amp; STEP 4 — SYNTHESIS, CRITIC QUALITY GATE &amp; BEST-OF-TWO ROLLBACK</text>
+
+  <!-- Step 3 Generator -->
+  <rect x="64" y="518" width="280" height="72" rx="8" fill="#E6F0EB" stroke="#1E5B45" stroke-width="1.4" />
+  <text x="204" y="541" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">Step 3: Quiz Generator</text>
+  <text x="204" y="559" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">Reasoning Tier • Bloom MCQs + [S1..Sn]</text>
+  <text x="204" y="576" text-anchor="middle" font-family="monospace" font-size="10" fill="#1E5B45">Zod + JSON Repair + Citation Sanitizer</text>
+
+  <line x1="344" y1="554" x2="396" y2="554" stroke="#1E5B45" stroke-width="2" marker-end="url(#arrow-forest)" />
+
+  <!-- Step 4 Critic -->
+  <rect x="400" y="518" width="300" height="72" rx="8" fill="#EFECE3" stroke="#1E5B45" stroke-width="1.4" />
+  <text x="550" y="541" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">Step 4: Quality Gate Critic</text>
+  <text x="550" y="559" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">4-Axis Rubric (35/25/20/20) • Ungrounded-Aware</text>
+  <text x="550" y="576" text-anchor="middle" font-family="monospace" font-size="10" fill="#1E5B45">Cross-family / Dual-model • 18s timeout</text>
+
+  <!-- Critic Timeout Graceful Degradation -->
+  <line x1="550" y1="590" x2="550" y2="618" stroke="#515B55" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-slate)" />
+  <rect x="400" y="622" width="300" height="52" rx="8" fill="#FAF0E9" stroke="#CFC5B4" stroke-width="1.2" />
+  <text x="550" y="644" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#B4532A">Critic Timeout? (critic:skipped)</text>
+  <text x="550" y="661" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">Gracefully deliver Zod-validated Step 3 quiz</text>
+
+  <!-- Gate Pass -> Output -->
+  <line x1="700" y1="554" x2="754" y2="554" stroke="#1E5B45" stroke-width="2" marker-end="url(#arrow-forest)" />
+  <text x="727" y="545" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#1E5B45">&gt;= 80</text>
+
+  <!-- Surgical Patch & Best-of-Two Rollback -->
+  <rect x="758" y="518" width="258" height="156" rx="8" fill="#FAF0E9" stroke="#B4532A" stroke-width="1.4" />
+  <text x="887" y="541" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1C2420">Score &lt; 80? Patch (Max 1x)</text>
+  <text x="887" y="562" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">1. Lock original bloomLevel</text>
+  <text x="887" y="580" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">2. Zod + sanitizeQuizCitations()</text>
+  <text x="887" y="598" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#515B55">3. Re-Critic ONLY patched IDs</text>
+  <text x="887" y="616" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#B4532A">4. Best-of-Two Rollback Guard</text>
+  <text x="887" y="636" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#515B55">Revert if score does not beat original</text>
+  <text x="887" y="658" text-anchor="middle" font-family="monospace" font-size="10" fill="#B4532A">SSE: patch:applied (Accepted | Reverted)</text>
+
+  <!-- Output Delivery Bar -->
+  <line x1="887" y1="674" x2="887" y2="712" stroke="#1E5B45" stroke-width="2" marker-end="url(#arrow-forest)" />
+  <line x1="550" y1="674" x2="550" y2="712" stroke="#515B55" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-slate)" />
+
+  <rect x="44" y="716" width="992" height="64" rx="10" fill="#1E5B45" />
+  <text x="540" y="744" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#FFFDF9">SSE quiz:ready — Interactive Runner, Bloom Breakdown &amp; Immediate Exports</text>
+  <text x="540" y="764" text-anchor="middle" font-family="monospace" font-size="11" fill="#E6F0EB">Markdown (.md)  •  CSV (.csv)  •  JSON (.json)  •  XSS-Safe HTML (.html)  •  Print / Save PDF</text>
+</svg>

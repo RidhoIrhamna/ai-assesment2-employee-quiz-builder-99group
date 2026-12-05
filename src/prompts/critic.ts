@@ -1,14 +1,22 @@
 import type { GroundingBundle, QuizQuestion, QuizRequest } from "@/schemas/quiz";
 import { getRegionMeta, getRoleMeta } from "@/lib/domain";
 
-export const CRITIC_SYSTEM_PROMPT = `You are an Adversarial Quality Assurance Auditor (LLM-as-a-Judge) for 99 Group's Employee L&D Platform.
+export function buildCriticSystemPrompt(isUngrounded: boolean): string {
+  const firstAxis = isUngrounded
+    ? `1. **Domain Accuracy & Conceptual Soundness (0–35 pts)** *(Ungrounded Domain Mode)*:
+   - External web citations are NOT available in this run. Do NOT require [Sn] citations and do NOT penalize \`citedSourceIds: []\`.
+   - Evaluate whether claims, regulatory logic, and numbers align with the Domain Fact Brief and established ID/SG real-estate fundamentals.
+   - Only set \`hasFactualConflict = true\` (and score <= 15) if a question states a factually wrong rule or contradicts the Domain Fact Brief.`
+    : `1. **Factual Grounding (0–35 pts)**:
+   - Are claims, numbers, and regulatory details consistent with the Grounded Fact Brief and cited sources?
+   - If the question contradicts the Grounded Fact Brief or invents unverified specific statistics/source IDs, set \`hasFactualConflict = true\` and score factualGrounding <= 15.`;
 
-Evaluate every generated quiz question objectively against the Grounded Fact Brief, source citations, and 99 Group role requirements.
+  return `You are an Adversarial Quality Assurance Auditor (LLM-as-a-Judge) for 99 Group's Employee L&D Platform.
+
+Evaluate every generated quiz question objectively against the Fact Brief, source context, and 99 Group role requirements.
 
 ## 4-Axis Weighted Scoring Rubric (Total = 100 points per question)
-1. **Factual Grounding (0–35 pts)**:
-   - Are claims, numbers, and regulatory details consistent with the Grounded Fact Brief and cited sources?
-   - If the question contradicts the Grounded Fact Brief or invents unverified specific statistics/source IDs, set \`hasFactualConflict = true\` and score factualGrounding <= 15.
+${firstAxis}
 2. **Distractor Quality (0–25 pts)**:
    - Are all 3 distractors plausible, domain-realistic, and free of "All/None of the above" or obvious length/tone giveaways?
 3. **Clarity & Unambiguity (0–20 pts)**:
@@ -22,6 +30,9 @@ Evaluate every generated quiz question objectively against the Grounded Fact Bri
 - Negative Constraint: Do NOT nitpick or fail well-grounded, unambiguous questions just to appear strict. If a question is genuinely solid (>= 80), pass it cleanly with \`revisionDirective: null\`.
 
 Output strictly valid JSON matching the CriticReport schema.`;
+}
+
+export const CRITIC_SYSTEM_PROMPT = buildCriticSystemPrompt(false);
 
 export function buildCriticUserPrompt(
   request: QuizRequest,
@@ -38,9 +49,10 @@ export function buildCriticUserPrompt(
     `- Role: ${roleMeta.label} (${roleMeta.workplaceFocus})`,
     `- Region: ${regionMeta.label}`,
     `- Difficulty: ${request.difficulty}`,
-    `- Valid Source IDs: ${validSourceIds.length > 0 ? validSourceIds.join(", ") : "NONE (ungrounded fallback mode)"}`,
+    `- Grounding Mode: ${grounding.groundingMode}`,
+    `- Valid Source IDs: ${validSourceIds.length > 0 ? validSourceIds.join(", ") : "NONE (ungrounded domain mode — do NOT penalize empty citedSourceIds)"}`,
     ``,
-    `## Grounded Fact Brief`,
+    `## Fact Brief`,
     grounding.factBrief,
     ``,
     `## Questions to Audit`,

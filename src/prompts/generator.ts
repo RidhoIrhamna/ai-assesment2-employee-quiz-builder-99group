@@ -102,6 +102,7 @@ export function buildTargetedPatchUserPrompt(
 
   return [
     `Surgically revise ONLY the ${failingItems.length} failing question(s) below for role: ${roleMeta.label} (${request.region}).`,
+    `CRITICAL: Preserve each question's exact \`id\` and \`lockedBloomLevel\` verbatim—do NOT change the Bloom's Taxonomy level.`,
     ``,
     `## Grounded Fact Brief`,
     grounding.factBrief,
@@ -112,6 +113,8 @@ export function buildTargetedPatchUserPrompt(
     `## Failing Questions & Critic Directives`,
     JSON.stringify(
       failingItems.map(({ question, audit }) => ({
+        lockedId: question.id,
+        lockedBloomLevel: question.bloomLevel,
         question,
         criticScore: audit.totalScore,
         hasFactualConflict: audit.hasFactualConflict,

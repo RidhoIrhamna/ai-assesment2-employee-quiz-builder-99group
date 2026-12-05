@@ -63,6 +63,9 @@ export function QuizBuilderClient({ samples }: QuizBuilderClientProps) {
   const [totalDurationMs, setTotalDurationMs] = useState<number | null>(null);
   const [guardrailRejection, setGuardrailRejection] =
     useState<GuardrailRejectionState | null>(null);
+  const [criticSkippedReason, setCriticSkippedReason] = useState<string | null>(
+    null
+  );
   const [errorState, setErrorState] = useState<PipelineErrorState | null>(null);
 
   const [result, setResult] = useState<PipelineResult | null>(null);
@@ -83,6 +86,7 @@ export function QuizBuilderClient({ samples }: QuizBuilderClientProps) {
     setTotalUsage(null);
     setTotalDurationMs(null);
     setGuardrailRejection(null);
+    setCriticSkippedReason(null);
     setErrorState(null);
     setResult(null);
     setAnswers({});
@@ -115,6 +119,10 @@ export function QuizBuilderClient({ samples }: QuizBuilderClientProps) {
         } else {
           setFinalCritic(ev.report);
         }
+        break;
+      case "critic:skipped":
+        setActiveStep(null);
+        setCriticSkippedReason(ev.reason);
         break;
       case "patch:applied":
         setPatches(ev.patches);
@@ -313,6 +321,7 @@ export function QuizBuilderClient({ samples }: QuizBuilderClientProps) {
               totalUsage={totalUsage}
               totalDurationMs={totalDurationMs}
               guardrailRejection={guardrailRejection}
+              criticSkippedReason={criticSkippedReason}
               errorState={errorState}
               onSelectSuggestedTopic={(suggested) => {
                 setMode("live");
