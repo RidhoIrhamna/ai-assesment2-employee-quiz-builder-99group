@@ -52,7 +52,22 @@ Chronological log of real failures, architectural trade-offs, and hardening fixe
 
 ---
 
+## 7. Automatic Cross-Provider Failover (`LLM_PROVIDER=auto`)
+- **Problem:** OpenRouter's `:free` tier enforces 20 req/min and 50 req/day without credit. Previously `LLM_PROVIDER=auto` selected OpenRouter statically when `OPENROUTER_API_KEY` was present, so hitting `429` stopped the run even when `GEMINI_API_KEY` was also configured.
+- **Fix (`src/lib/llm-factory.ts`):** Added `FailoverLlmClient` wrapping `OpenRouterLlmClient` (primary) and `GeminiLlmClient` (secondary). On `RATE_LIMIT` (`429`), `MODEL_NOT_FOUND`, or upstream errors, it transparently fails over to Gemini and locks subsequent steps of that run onto Gemini automatically.
+
+---
+
+## 8. Failover Timeout & Gemini Latency Optimization (`Step 1 timed out after 18000ms`)
+- **Root Cause:** After failing over from OpenRouter (`429`) to Gemini Free Tier, Step 1 timed out at `18000ms` because: (a) `gemini-3.8-flash` averaged ~42–50s per step, (b) `OpenRouterLlmClient` lacked a per-request `AbortSignal.timeout()`, and (c) `gemini-4-hydrogen` on Step 3 (`reasoning` tier) ran with unbounded thinking tokens and occasional upstream `503` stalls past 55s.
+- **Fixes (`src/lib/gemini.ts`, `src/lib/openrouter.ts`, `src/lib/pipeline.ts`):**
+  - Switched Gemini `fast`/`critic`/`fallback` defaults from `gemini-3.8-flash` to `gemini-3.5-flash-lite` (~1.5s–4.1s per step) and added `supportsThinkingBudget()` so `-lite` models omit unsupported `thinkingConfig` while Step 2 falls back cleanly to `web-search.ts`.
+  - Bounded `gemini-4-hydrogen` with `thinkingConfig: { thinkingBudget: 0 }` and added a 35s primary-attempt timeout + `UNKNOWN_ERROR` (`503`/timeout) fallback to `gemini-3.5-flash-lite`.
+  - Added tier-aware `AbortSignal.timeout()` in `OpenRouterLlmClient` (`12s` fast/critic/repair, `25s` reasoning) and widened `DEFAULT_STEP_TIMEOUTS_MS` (`40s/40s/55s/35s/35s`) for cross-provider failover headroom.
+
+---
+
 ## Verification Summary
 - `tsc --noEmit`: 0 errors
-- `vitest run`: **5 test files, 27/27 tests passing** (`tests/schemas.test.ts`, `tests/pipeline.test.ts`, `tests/openrouter.test.ts`, `tests/web-search.test.ts`, `tests/export.test.ts`)
+- `vitest run`: **5 test files, 30/30 tests passing** (`tests/schemas.test.ts`, `tests/pipeline.test.ts`, `tests/openrouter.test.ts`, `tests/web-search.test.ts`, `tests/export.test.ts`)
 - `next build`: Clean production build (`exit code 0`)

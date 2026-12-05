@@ -110,8 +110,13 @@ export class OpenRouterLlmClient implements LlmClient {
   private readonly apiKey: string;
   private readonly models: OpenRouterModelConfig;
   private readonly endpoint = "https://openrouter.ai/api/v1/chat/completions";
+  private readonly fetchTimeoutMs?: number;
 
-  constructor(apiKey?: string, models?: OpenRouterModelConfig) {
+  constructor(
+    apiKey?: string,
+    models?: OpenRouterModelConfig,
+    fetchTimeoutMs?: number
+  ) {
     const resolvedKey = apiKey?.trim() || process.env.OPENROUTER_API_KEY?.trim();
     if (!resolvedKey) {
       throw new GeminiPipelineError(
@@ -122,6 +127,14 @@ export class OpenRouterLlmClient implements LlmClient {
     }
     this.apiKey = resolvedKey;
     this.models = models ?? resolveOpenRouterModelConfig();
+    this.fetchTimeoutMs = fetchTimeoutMs;
+  }
+
+  private resolveTimeoutMs(kind: ModelTier | "repair"): number {
+    if (this.fetchTimeoutMs && this.fetchTimeoutMs > 0) {
+      return this.fetchTimeoutMs;
+    }
+    return kind === "reasoning" ? 25000 : 12000;
   }
 
   getModelForTier(tier: ModelTier): string {
@@ -135,6 +148,7 @@ export class OpenRouterLlmClient implements LlmClient {
     maxOutputTokens: number;
     temperature: number;
     jsonMode: boolean;
+    timeoutMs: number;
   }): Promise<{ text: string; model: string; usage: TokenUsage }> {
     const body: Record<string, unknown> = {
       model: payload.model,
@@ -152,20 +166,36 @@ export class OpenRouterLlmClient implements LlmClient {
       body.response_format = { type: "json_object" };
     }
 
-    const res = await fetch(this.endpoint, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.apiKey}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer":
-          process.env.OPENROUTER_SITE_URL?.trim() ||
-          "https://ai-assesment2-employee-quiz-builder-99group.netlify.app",
-        "X-Title": "99 Group Employee Quiz Studio",
-      },
-      body: JSON.stringify(body),
-    });
-
-    const rawBody = await res.text();
+    let res: Response;
+    let rawBody: string;
+    try {
+      res = await fetch(this.endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.apiKey}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer":
+            process.env.OPENROUTER_SITE_URL?.trim() ||
+            "https://ai-assesment2-employee-quiz-builder-99group.netlify.app",
+          "X-Title": "99 Group Employee Quiz Studio",
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(payload.timeoutMs),
+      });
+      rawBody = await res.text();
+    } catch (err) {
+      if (
+        err instanceof Error &&
+        (err.name === "TimeoutError" || err.name === "AbortError")
+      ) {
+        throw new GeminiPipelineError(
+          "UNKNOWN_ERROR",
+          `OpenRouter request timed out after ${payload.timeoutMs}ms`,
+          true
+        );
+      }
+      throw err;
+    }
     let parsed: OpenRouterChatResponse | null = null;
     try {
       parsed = JSON.parse(rawBody) as OpenRouterChatResponse;
@@ -212,6 +242,7 @@ export class OpenRouterLlmClient implements LlmClient {
         maxOutputTokens: params.maxOutputTokens,
         temperature: params.temperature ?? 0.2,
         jsonMode: true,
+        timeoutMs: this.resolveTimeoutMs(params.tier),
       });
 
       let repairUsage: TokenUsage = {
@@ -236,6 +267,7 @@ export class OpenRouterLlmClient implements LlmClient {
             maxOutputTokens: params.maxOutputTokens,
             temperature: 0,
             jsonMode: true,
+            timeoutMs: this.resolveTimeoutMs("repair"),
           });
           repairUsage = repair.usage;
           return repair.text;
@@ -311,6 +343,7 @@ export class OpenRouterLlmClient implements LlmClient {
         maxOutputTokens: params.maxOutputTokens,
         temperature: 0.2,
         jsonMode: false,
+        timeoutMs: this.resolveTimeoutMs("fast"),
       });
 
     try {

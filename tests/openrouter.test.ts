@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createLlmClient } from "@/lib/llm-factory";
+import {
+  GeminiPipelineError,
+  resolveModelConfig,
+  shouldAttemptModelFallback,
+  supportsThinkingBudget,
+  type LlmClient,
+} from "@/lib/gemini";
+import { createLlmClient, FailoverLlmClient } from "@/lib/llm-factory";
 import {
   OpenRouterLlmClient,
   resolveOpenRouterModelConfig,
@@ -129,16 +136,152 @@ describe("OpenRouter Free Tier Adapter & Dual-Provider Factory", () => {
     expect(res.data.isValidTopic).toBe(false);
   });
 
-  it("auto-selects OpenRouter when OPENROUTER_API_KEY is set, else Gemini, else MISSING_API_KEY", () => {
+  it("auto-selects FailoverLlmClient when both keys are set, else single key, else MISSING_API_KEY", () => {
     process.env.LLM_PROVIDER = "auto";
     process.env.OPENROUTER_API_KEY = "sk-or-test";
     process.env.GEMINI_API_KEY = "AIza-test";
-    expect(createLlmClient("auto").provider).toBe("openrouter");
+    const both = createLlmClient("auto");
+    expect(both.provider).toBe("openrouter");
+    expect(both.client).toBeInstanceOf(FailoverLlmClient);
 
     delete process.env.OPENROUTER_API_KEY;
     expect(createLlmClient("auto").provider).toBe("gemini");
 
     delete process.env.GEMINI_API_KEY;
     expect(() => createLlmClient("auto")).toThrowError(/MISSING_API_KEY|configured/i);
+  });
+
+  it("fails over transparently from OpenRouter to Gemini on RATE_LIMIT and stays on Gemini for subsequent steps", async () => {
+    const primaryStructured = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new GeminiPipelineError("RATE_LIMIT", "OpenRouter 429 limit", true)
+      );
+    const primaryGrounded = vi.fn();
+
+    const secondaryStructured = vi.fn().mockResolvedValue({
+      data: { ok: true },
+      model: "gemini-3.8-flash",
+      fallbackUsed: false,
+      usage: { promptTokens: 10, candidatesTokens: 10, totalTokens: 20 },
+    });
+    const secondaryGrounded = vi.fn().mockResolvedValue({
+      factBrief: "Gemini brief",
+      sources: [],
+      groundingMode: "ungrounded",
+      model: "gemini-3.8-flash",
+      fallbackUsed: false,
+      usage: { promptTokens: 10, candidatesTokens: 10, totalTokens: 20 },
+    });
+
+    const primary: LlmClient = {
+      getModelForTier: () => "baidu/ernie-5.5-flash-preview:free",
+      generateStructuredJson: primaryStructured,
+      generateGroundedResearch: primaryGrounded,
+    };
+    const secondary: LlmClient = {
+      getModelForTier: () => "gemini-3.8-flash",
+      generateStructuredJson: secondaryStructured,
+      generateGroundedResearch: secondaryGrounded,
+    };
+
+    const failover = new FailoverLlmClient(primary, secondary);
+
+    const step1 = await failover.generateStructuredJson({
+      tier: "fast",
+      systemPrompt: "sys",
+      userPrompt: "usr",
+      responseSchema: {} as never,
+      zodSchema: { parse: (v: unknown) => v } as never,
+      maxOutputTokens: 100,
+    });
+    expect(step1.model).toBe("gemini-3.8-flash");
+    expect(step1.fallbackUsed).toBe(true);
+    expect(failover.getModelForTier("fast")).toBe("gemini-3.8-flash");
+
+    // Step 2 should go directly to Gemini without calling primary again
+    const step2 = await failover.generateGroundedResearch({
+      systemPrompt: "sys",
+      userPrompt: "usr",
+      maxOutputTokens: 100,
+    });
+    expect(step2.model).toBe("gemini-3.8-flash");
+    expect(step2.fallbackUsed).toBe(true);
+    expect(primaryStructured).toHaveBeenCalledTimes(1);
+    expect(primaryGrounded).not.toHaveBeenCalled();
+    expect(secondaryGrounded).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables thinkingBudget for lite Gemini models and defaults fast tier to gemini-3.5-flash-lite", () => {
+    delete process.env.GEMINI_FAST_MODEL;
+    delete process.env.GEMINI_REASONING_MODEL;
+    delete process.env.GEMINI_CRITIC_MODEL;
+    delete process.env.GEMINI_FALLBACK_MODEL;
+
+    expect(supportsThinkingBudget("gemini-3.5-flash-lite")).toBe(false);
+    expect(supportsThinkingBudget("gemini-4-hydrogen")).toBe(true);
+    expect(
+      shouldAttemptModelFallback(
+        new GeminiPipelineError("UNKNOWN_ERROR", "503 high demand", true)
+      )
+    ).toBe(true);
+    expect(
+      shouldAttemptModelFallback(
+        new GeminiPipelineError("PARSE_ERROR", "invalid json", true)
+      )
+    ).toBe(false);
+
+    const cfg = resolveModelConfig();
+    expect(cfg.fast).toBe("gemini-3.5-flash-lite");
+    expect(cfg.reasoning).toBe("gemini-4-hydrogen");
+    expect(cfg.critic).toBe("gemini-3.5-flash-lite");
+    expect(cfg.fallback).toBe("gemini-3.5-flash-lite");
+  });
+
+  it("fails over cleanly from OpenRouter to Gemini when OpenRouter fetch times out", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError"));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const primary = new OpenRouterLlmClient("sk-or-test-key", undefined, 50);
+    const secondaryStructured = vi.fn().mockResolvedValue({
+      data: {
+        isValidTopic: true,
+        rejectionReason: null,
+        suggestedTopics: [],
+        normalizedTopic: "KPR Indonesia",
+        detectedRegion: "ID",
+        learningObjectives: ["Obj 1"],
+        searchQueries: ["KPR OJK"],
+        bloomDistribution: { Recall: 2, Application: 2, Analysis: 1 },
+      },
+      model: "gemini-3.5-flash-lite",
+      fallbackUsed: false,
+      usage: { promptTokens: 20, candidatesTokens: 30, totalTokens: 50 },
+    });
+
+    const secondary: LlmClient = {
+      getModelForTier: () => "gemini-3.5-flash-lite",
+      generateStructuredJson: secondaryStructured,
+      generateGroundedResearch: vi.fn(),
+    };
+
+    const failover = new FailoverLlmClient(primary, secondary);
+    const result = await failover.generateStructuredJson({
+      tier: "fast",
+      systemPrompt: "Plan quiz",
+      userPrompt: "KPR Indonesia",
+      responseSchema: PLANNER_RESPONSE_SCHEMA,
+      zodSchema: PlannerOutputSchema,
+      maxOutputTokens: 500,
+    });
+
+    // Primary tries main model + openrouter/free fallback before failing over
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.model).toBe("gemini-3.5-flash-lite");
+    expect(result.fallbackUsed).toBe(true);
+    expect(secondaryStructured).toHaveBeenCalledTimes(1);
+    expect(failover.getModelForTier("fast")).toBe("gemini-3.5-flash-lite");
   });
 });

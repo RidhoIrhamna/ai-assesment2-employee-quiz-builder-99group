@@ -47,11 +47,11 @@ import {
 const PASSING_SCORE_THRESHOLD = 80;
 
 const DEFAULT_STEP_TIMEOUTS_MS: Record<StepId, number> = {
-  planner: 18000,
-  grounder: 18000,
-  generator: 32000,
-  critic: 18000,
-  patcher: 20000,
+  planner: 40000,
+  grounder: 40000,
+  generator: 55000,
+  critic: 35000,
+  patcher: 35000,
 };
 
 export interface PipelineOptions {

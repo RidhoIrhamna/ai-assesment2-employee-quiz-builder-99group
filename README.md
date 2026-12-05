@@ -44,16 +44,16 @@ flowchart TD
 
 ## Dual-Provider Cost-Efficient Routing & Measured Live Benchmark
 
-Both providers implement a shared `LlmClient` contract ([`src/lib/llm-factory.ts`](src/lib/llm-factory.ts)) and run **100% Free Tier ($0, no credit card required)**:
+Both providers implement a shared `LlmClient` contract ([`src/lib/llm-factory.ts`](src/lib/llm-factory.ts)) and run **100% Free Tier ($0, no credit card required)**. When `LLM_PROVIDER=auto` and both `OPENROUTER_API_KEY` and `GEMINI_API_KEY` are configured, `FailoverLlmClient` uses OpenRouter first and **automatically fails over to Gemini if OpenRouter hits `429` rate limits**:
 
 | Pipeline Stage | OpenRouter `:free` *(Recommended for Netlify)* | Google Gemini Direct *(Free Tier)* |
 | :--- | :--- | :--- |
-| **1. Guardrail & Planner** | `baidu/ernie-5.5-flash-preview:free` | `gemini-3.8-flash` (`thinkingBudget: 0`) |
-| **2. Live Web Grounding** | `web-search.ts` (Tavily / Google News RSS 2-Pass) + `ernie-5.5-flash-preview:free` | Native `googleSearch` -> auto-fallback to `web-search.ts` on `429` |
+| **1. Guardrail & Planner** | `baidu/ernie-5.5-flash-preview:free` | `gemini-3.5-flash-lite` |
+| **2. Live Web Grounding** | `web-search.ts` (Tavily / Google News RSS 2-Pass) + `ernie-5.5-flash-preview:free` | Native `googleSearch` -> auto-fallback to `web-search.ts` on `429`/lite |
 | **3. Bloom Quiz Generator & Patcher** | `baidu/ernie-5.5-flash-preview:free` (1M ctx, `structured_outputs: true`) | `gemini-4-hydrogen` |
-| **4. Critic Quality Gate** | `nvidia/nemotron-3.5-super-vl:free` *(cross-family critique in OpenRouter mode)* | `gemini-3.8-flash` *(dual-model separation in Gemini mode)* |
-| **Auto-Fallback** | `openrouter/free` | `gemini-3.8-flash` |
-| **Measured Live Time (5 MCQs + Guardrail)** | **`28.6s – 41.6s`** (with 5 live sources, Critic `100/100`) | `192.9s` (Critic `95/100`) |
+| **4. Critic Quality Gate** | `nvidia/nemotron-3.5-super-vl:free` *(cross-family critique in OpenRouter mode)* | `gemini-3.5-flash-lite` *(dual-model separation in Gemini mode)* |
+| **Auto-Fallback** | `openrouter/free` | `gemini-3.5-flash-lite` |
+| **Measured Live Time (5 MCQs + Guardrail)** | **`28.6s – 41.6s`** (with 5 live sources, Critic `100/100`) | `~1.5s` Planner (`gemini-3.5-flash-lite`); `192.9s` legacy full run on `gemini-3.8-flash` |
 
 ---
 
@@ -87,5 +87,5 @@ Both providers implement a shared `LlmClient` contract ([`src/lib/llm-factory.ts
 │   ├── components/            # Composer, Pipeline Ledger, Quiz Runner, Export Bar, Prompt Modal
 │   └── app/                   # Next.js App Router pages & SSE API routes
 ├── samples/                   # Pre-generated 99 Group runs (powers Curated Samples / Demo Mode)
-└── tests/                     # Vitest suite (27 tests across schemas, pipeline, openrouter, web-search, export)
+└── tests/                     # Vitest suite (28 tests across schemas, pipeline, openrouter, web-search, export)
 ```

@@ -1,4 +1,13 @@
-import { GeminiLlmClient, GeminiPipelineError, type LlmClient } from "@/lib/gemini";
+import {
+  GeminiLlmClient,
+  GeminiPipelineError,
+  type GroundedResearchParams,
+  type GroundedResearchResult,
+  type LlmClient,
+  type ModelTier,
+  type StructuredJsonParams,
+  type StructuredJsonResult,
+} from "@/lib/gemini";
 import { OpenRouterLlmClient } from "@/lib/openrouter";
 
 export type LlmProvider = "auto" | "gemini" | "openrouter";
@@ -9,7 +18,79 @@ export function describeCriticStrategy(
   if (provider === "openrouter") {
     return "Cross-family critique in OpenRouter mode (Baidu ERNIE 5.5 Flash generator audited by NVIDIA Nemotron 3.5 Super critic).";
   }
-  return "Dual-model separation in Gemini mode (Gemini 4 Hydrogen generator audited by Gemini 3.8 Flash critic).";
+  return "Dual-model separation in Gemini mode (Gemini 4 Hydrogen generator audited by Gemini 3.5 Flash Lite critic).";
+}
+
+function shouldFailover(err: unknown): boolean {
+  if (err instanceof GeminiPipelineError) {
+    return (
+      err.code === "RATE_LIMIT" ||
+      err.code === "MODEL_NOT_FOUND" ||
+      err.code === "UNKNOWN_ERROR"
+    );
+  }
+  return false;
+}
+
+/**
+ * Wraps a primary LlmClient (OpenRouter) and a secondary LlmClient (Gemini)
+ * when LLM_PROVIDER=auto and both API keys are configured. On 429 rate-limit
+ * or upstream unavailability, transparently fails over to secondary and keeps
+ * subsequent steps on secondary for the remainder of the run.
+ */
+export class FailoverLlmClient implements LlmClient {
+  private switchedToSecondary = false;
+
+  constructor(
+    private readonly primary: LlmClient,
+    private readonly secondary: LlmClient
+  ) {}
+
+  getModelForTier(tier: ModelTier): string {
+    return this.switchedToSecondary
+      ? this.secondary.getModelForTier(tier)
+      : this.primary.getModelForTier(tier);
+  }
+
+  async generateStructuredJson<T>(
+    params: StructuredJsonParams<T>
+  ): Promise<StructuredJsonResult<T>> {
+    if (this.switchedToSecondary) {
+      const res = await this.secondary.generateStructuredJson(params);
+      return { ...res, fallbackUsed: true };
+    }
+
+    try {
+      return await this.primary.generateStructuredJson(params);
+    } catch (err) {
+      if (!shouldFailover(err)) {
+        throw err;
+      }
+      this.switchedToSecondary = true;
+      const res = await this.secondary.generateStructuredJson(params);
+      return { ...res, fallbackUsed: true };
+    }
+  }
+
+  async generateGroundedResearch(
+    params: GroundedResearchParams
+  ): Promise<GroundedResearchResult> {
+    if (this.switchedToSecondary) {
+      const res = await this.secondary.generateGroundedResearch(params);
+      return { ...res, fallbackUsed: true };
+    }
+
+    try {
+      return await this.primary.generateGroundedResearch(params);
+    } catch (err) {
+      if (!shouldFailover(err)) {
+        throw err;
+      }
+      this.switchedToSecondary = true;
+      const res = await this.secondary.generateGroundedResearch(params);
+      return { ...res, fallbackUsed: true };
+    }
+  }
 }
 
 export function createLlmClient(preferredProvider?: LlmProvider): {
@@ -32,12 +113,25 @@ export function createLlmClient(preferredProvider?: LlmProvider): {
     return { provider: "gemini", client: new GeminiLlmClient() };
   }
 
-  // Auto-detect: prefer OpenRouter if configured, otherwise Gemini
-  if (process.env.OPENROUTER_API_KEY?.trim()) {
+  const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
+
+  // Auto-detect: if both keys exist, use OpenRouter with automatic Gemini failover on 429
+  if (hasOpenRouter && hasGemini) {
+    return {
+      provider: "openrouter",
+      client: new FailoverLlmClient(
+        new OpenRouterLlmClient(),
+        new GeminiLlmClient()
+      ),
+    };
+  }
+
+  if (hasOpenRouter) {
     return { provider: "openrouter", client: new OpenRouterLlmClient() };
   }
 
-  if (process.env.GEMINI_API_KEY?.trim()) {
+  if (hasGemini) {
     return { provider: "gemini", client: new GeminiLlmClient() };
   }
 

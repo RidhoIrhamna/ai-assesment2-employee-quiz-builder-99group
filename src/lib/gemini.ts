@@ -19,13 +19,17 @@ export interface ModelConfig {
 }
 
 export function resolveModelConfig(): ModelConfig {
-  const fast = process.env.GEMINI_FAST_MODEL?.trim() || "gemini-3.8-flash";
+  const fast = process.env.GEMINI_FAST_MODEL?.trim() || "gemini-3.5-flash-lite";
   const reasoning =
     process.env.GEMINI_REASONING_MODEL?.trim() || "gemini-4-hydrogen";
   const critic = process.env.GEMINI_CRITIC_MODEL?.trim() || fast;
   const fallback = process.env.GEMINI_FALLBACK_MODEL?.trim() || fast;
 
   return { fast, reasoning, critic, fallback };
+}
+
+export function supportsThinkingBudget(modelName: string): boolean {
+  return !modelName.toLowerCase().includes("lite");
 }
 
 export class GeminiPipelineError extends Error {
@@ -174,11 +178,12 @@ export function classifyGeminiError(err: unknown): GeminiPipelineError {
   return new GeminiPipelineError("UNKNOWN_ERROR", msg, true);
 }
 
-function shouldAttemptModelFallback(err: GeminiPipelineError): boolean {
+export function shouldAttemptModelFallback(err: GeminiPipelineError): boolean {
   return (
     err.code === "RATE_LIMIT" ||
     err.code === "MODEL_NOT_FOUND" ||
-    err.code === "AUTH_ERROR"
+    err.code === "AUTH_ERROR" ||
+    err.code === "UNKNOWN_ERROR"
   );
 }
 
@@ -301,10 +306,9 @@ export class GeminiLlmClient implements LlmClient {
       params.tier === "reasoning" && this.models.fallback !== primaryModel;
 
     const invokeModel = async (modelName: string) => {
-      const thinkingConfig =
-        params.tier === "fast" || params.tier === "critic"
-          ? { thinkingBudget: 0 }
-          : undefined;
+      const thinkingConfig = supportsThinkingBudget(modelName)
+        ? { thinkingBudget: 0 }
+        : undefined;
 
       try {
         const response = await this.ai.models.generateContent({
@@ -347,7 +351,9 @@ export class GeminiLlmClient implements LlmClient {
                 responseSchema: params.responseSchema,
                 maxOutputTokens: params.maxOutputTokens,
                 temperature: 0,
-                thinkingConfig: { thinkingBudget: 0 },
+                ...(supportsThinkingBudget(this.models.fast)
+                  ? { thinkingConfig: { thinkingBudget: 0 } }
+                  : {}),
               },
             });
             repairUsage = extractUsageMetadata(repairResp.usageMetadata);
@@ -365,8 +371,37 @@ export class GeminiLlmClient implements LlmClient {
       }
     };
 
+    const runPrimary = async () => {
+      if (!canFallback) {
+        return invokeModel(primaryModel);
+      }
+
+      const PRIMARY_ATTEMPT_TIMEOUT_MS = 35000;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([
+          invokeModel(primaryModel),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => {
+              reject(
+                new GeminiPipelineError(
+                  "UNKNOWN_ERROR",
+                  `Primary model ${primaryModel} timed out after ${PRIMARY_ATTEMPT_TIMEOUT_MS}ms`,
+                  true
+                )
+              );
+            }, PRIMARY_ATTEMPT_TIMEOUT_MS);
+          }),
+        ]);
+      } finally {
+        if (timer !== undefined) {
+          clearTimeout(timer);
+        }
+      }
+    };
+
     try {
-      const res = await invokeModel(primaryModel);
+      const res = await runPrimary();
       return { ...res, fallbackUsed: false };
     } catch (err) {
       const classified = classifyGeminiError(err);
@@ -382,6 +417,9 @@ export class GeminiLlmClient implements LlmClient {
     params: GroundedResearchParams
   ): Promise<GroundedResearchResult> {
     const primaryModel = this.models.fast;
+    const thinkingCfg = supportsThinkingBudget(primaryModel)
+      ? { thinkingConfig: { thinkingBudget: 0 } }
+      : {};
 
     try {
       const response = await this.ai.models.generateContent({
@@ -392,7 +430,7 @@ export class GeminiLlmClient implements LlmClient {
           tools: [{ googleSearch: {} }],
           maxOutputTokens: params.maxOutputTokens,
           temperature: 0.2,
-          thinkingConfig: { thinkingBudget: 0 },
+          ...thinkingCfg,
         },
       });
 
@@ -412,12 +450,15 @@ export class GeminiLlmClient implements LlmClient {
       };
     } catch (err) {
       const classified = classifyGeminiError(err);
-      if (classified.code !== "RATE_LIMIT") {
+      if (
+        classified.code === "AUTH_ERROR" ||
+        classified.code === "MISSING_API_KEY"
+      ) {
         throw classified;
       }
 
-      // Free-tier keys often have 0 quota for Google Search Grounding; use free
-      // live web search (Tavily / zero-key Google News RSS) to ground sources!
+      // Free-tier keys or lite models may lack Google Search Grounding quota/support;
+      // fall back cleanly to free live web search (Tavily / zero-key Google News RSS).
       try {
         const web = await fetchLiveWebSources(
           params.searchQueries ?? [],
@@ -436,7 +477,7 @@ export class GeminiLlmClient implements LlmClient {
             systemInstruction: params.systemPrompt,
             maxOutputTokens: params.maxOutputTokens,
             temperature: 0.2,
-            thinkingConfig: { thinkingBudget: 0 },
+            ...thinkingCfg,
           },
         });
 
