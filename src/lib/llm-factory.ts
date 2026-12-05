@@ -22,14 +22,17 @@ export function describeCriticStrategy(
 }
 
 function shouldFailover(err: unknown): boolean {
-  if (err instanceof GeminiPipelineError) {
-    return (
-      err.code === "RATE_LIMIT" ||
-      err.code === "MODEL_NOT_FOUND" ||
-      err.code === "UNKNOWN_ERROR"
-    );
-  }
-  return false;
+  const code =
+    err instanceof GeminiPipelineError
+      ? err.code
+      : typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code?: unknown }).code ?? "")
+        : "";
+  return (
+    code === "RATE_LIMIT" ||
+    code === "MODEL_NOT_FOUND" ||
+    code === "UNKNOWN_ERROR"
+  );
 }
 
 /**

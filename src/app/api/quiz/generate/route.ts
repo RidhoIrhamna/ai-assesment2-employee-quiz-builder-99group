@@ -188,12 +188,17 @@ export async function POST(req: Request) {
     },
   });
 
+  const failoverEnabled =
+    Boolean(process.env.OPENROUTER_API_KEY?.trim()) &&
+    Boolean(process.env.GEMINI_API_KEY?.trim());
+
   return new Response(stream, {
     headers: {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
       "X-Accel-Buffering": "no",
+      "X-LLM-Failover": failoverEnabled ? "enabled" : "disabled",
     },
   });
 }
