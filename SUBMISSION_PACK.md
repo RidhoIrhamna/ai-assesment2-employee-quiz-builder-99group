@@ -6,7 +6,7 @@ Use the sections below to copy-paste directly into the 3 required assessment for
 
 ## Box 1: Output / Link to the Quiz Generator
 
-> **Live Web App (Netlify):** `<PASTE_YOUR_NETLIFY_URL_HERE>`
+> **Live Web App (Netlify):** https://ai-assesment2-employee-quiz-builder-99group.netlify.app/
 
 **How to test immediately (works both with and without API quota):**
 1. Open the live URL above. **Curated Samples (Demo Mode)** is enabled by default so you can click **"Replay sample & start quiz"** on any of the 3 curated 99 Group topics:
@@ -20,7 +20,7 @@ Use the sections below to copy-paste directly into the 3 required assessment for
 
 ## Box 2: Public GitHub Repository
 
-> **Public GitHub Repo:** `https://github.com/<your-username>/ai-assesment2-employee-quiz-builder-99group`
+> **Public GitHub Repo:** https://github.com/RidhoIrhamna/ai-assesment2-employee-quiz-builder-99group
 > *(Checklist before submitting: open this URL in an Incognito browser window while signed out to confirm it is 100% public!)*
 
 Key evaluator files inside the repo:

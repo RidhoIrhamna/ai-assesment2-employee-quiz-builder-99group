@@ -159,7 +159,7 @@ export class OpenRouterLlmClient implements LlmClient {
         "Content-Type": "application/json",
         "HTTP-Referer":
           process.env.OPENROUTER_SITE_URL?.trim() ||
-          "https://99group-quiz-builder.netlify.app",
+          "https://ai-assesment2-employee-quiz-builder-99group.netlify.app",
         "X-Title": "99 Group Employee Quiz Studio",
       },
       body: JSON.stringify(body),

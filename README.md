@@ -5,7 +5,7 @@
 
 From any property-industry topic (e.g., *"Top skills of a property agent in 2025"*, *"Property Market updates in Jakarta"*, *"KPR & Refinancing Rules in Indonesia"*), the pipeline validates real-estate scope, retrieves live web sources, synthesizes Bloom's Taxonomy–mapped workplace scenarios, and audits every item through an adversarial cross-family Critic with a bounded 1x surgical repair loop.
 
-> **Live Web App (Netlify):** `<ADD_YOUR_NETLIFY_URL_HERE>`  
+> **Live Web App (Netlify):** https://ai-assesment2-employee-quiz-builder-99group.netlify.app/  
 > *(Includes **Curated Samples / Demo Mode** so evaluators can inspect the complete 4-step pipeline ledger, Critic patch diff, interactive quiz, and exports immediately with zero API quota.)*
 
 ---
